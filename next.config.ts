@@ -1,0 +1,10 @@
+import { withPayload } from '@payloadcms/next/withPayload';
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  // Next 16 writes an AGENTS.md into the repo on dev start unless told not to.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+};
+
+export default withPayload(nextConfig, { devBundleServerPackages: false });
