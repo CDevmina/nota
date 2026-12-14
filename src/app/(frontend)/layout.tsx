@@ -1,0 +1,47 @@
+import type { Metadata } from 'next';
+import { Bricolage_Grotesque } from 'next/font/google';
+import { getContent } from '@/lib/content';
+import './globals.css';
+
+// One family for everything. Its width axis does the work a second typeface
+// would: condensed for the big numerals and headings, normal for reading.
+const bricolage = Bricolage_Grotesque({
+  variable: '--font-brico',
+  subsets: ['latin'],
+  axes: ['opsz', 'wdth'],
+  display: 'swap',
+});
+
+/** SEO comes from the CMS, including whether search engines may index the page. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { homepage } = await getContent();
+  const seo = homepage.seo;
+  const noindex = seo?.noindex ?? false;
+
+  return {
+    metadataBase: process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? new URL(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
+      : undefined,
+    title: seo?.metaTitle ?? 'Stint',
+    description: seo?.metaDescription ?? undefined,
+    robots: noindex
+      ? { index: false, follow: false, nocache: true }
+      : { index: true, follow: true },
+    openGraph: {
+      title: seo?.metaTitle,
+      description: seo?.metaDescription,
+      images: seo?.ogImage ? [{ url: seo.ogImage, width: 1200, height: 630 }] : undefined,
+    },
+  };
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="en"
+      className={bricolage.variable}
+    >
+      <body>{children}</body>
+    </html>
+  );
+}
