@@ -10,18 +10,18 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: nota-postgres
+    container_name: stint-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: nota
-      POSTGRES_PASSWORD: nota
-      POSTGRES_DB: nota
+      POSTGRES_USER: stint
+      POSTGRES_PASSWORD: stint
+      POSTGRES_DB: stint
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nota -d nota"]
+      test: ["CMD-SHELL", "pg_isready -U stint -d stint"]
       interval: 5s
       timeout: 5s
       retries: 10
