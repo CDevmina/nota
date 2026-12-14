@@ -123,15 +123,13 @@ function absolutise<T>(value: T): T {
  * dropped from the response entirely rather than returned unpopulated.
  */
 const SECTION_POPULATE: Record<string, string[]> = {
-  'sections.preloader': ['brandMark'],
-  'sections.hero': ['media', 'frames'],
-  'sections.specifications': ['media', 'groups.items'],
-  'sections.manifesto': [],
-  'sections.audience': ['intro', 'items', 'media'],
-  'sections.transition': [],
-  'sections.features': ['slides.media'],
-  'sections.inside-box': ['boxMedia', 'products.media', 'tags.media'],
-  'sections.colorways': ['items.media'],
+  'sections.hero': [],
+  'sections.statement': [],
+  'sections.steps': ['steps'],
+  'sections.details': ['details'],
+  'sections.specs': ['groups.items'],
+  'sections.finishes': ['finishes'],
+  'sections.closing': [],
 };
 
 function sectionParams(): Record<string, string> {
@@ -168,7 +166,6 @@ export async function getHomepage(): Promise<Homepage | null> {
 
 export async function getSiteSettings(): Promise<SiteSettings | null> {
   const data = await get<SiteSettings>('site-setting', {
-    'populate[logo][populate]': '*',
     'populate[headerLinks][populate]': '*',
     'populate[footerLinks][populate]': '*',
     'populate[credits][populate]': '*',

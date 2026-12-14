@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_finish_items",
+  "info": {
+    "displayName": "Finish",
+    "icon": "brush",
+    "description": "One colour option."
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "note": {
+      "type": "string",
+      "description": "A few words about this finish."
+    },
+    "bodyColor": {
+      "type": "string",
+      "required": true,
+      "regex": "^#[0-9a-fA-F]{6}$",
+      "description": "Anodised body colour, as #rrggbb."
+    },
+    "dialColor": {
+      "type": "string",
+      "required": true,
+      "regex": "^#[0-9a-fA-F]{6}$",
+      "description": "Dial colour, as #rrggbb."
+    },
+    "ringColor": {
+      "type": "string",
+      "required": true,
+      "regex": "^#[0-9a-fA-F]{6}$",
+      "description": "Light ring colour when it's running, as #rrggbb."
+    }
+  }
+}

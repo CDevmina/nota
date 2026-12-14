@@ -29,9 +29,9 @@
     },
     "noindex": {
       "type": "boolean",
-      "default": true,
+      "default": false,
       "required": true,
-      "description": "Required by the brief. The design belongs to UPROCK Studio \u2014 leave this on."
+      "description": "Hide the page from search engines. Leave off unless the page is a draft."
     }
   }
 }

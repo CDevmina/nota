@@ -1,0 +1,29 @@
+{
+  "collectionName": "components_sections_finishes",
+  "info": {
+    "displayName": "Finishes",
+    "icon": "brush",
+    "description": "Colour options. Visitors click a finish to see the product in it."
+  },
+  "options": {},
+  "attributes": {
+    "anchorId": {
+      "type": "string",
+      "description": "Id the header links jump to, without the #. Keep it if you rename the section."
+    },
+    "heading": {
+      "type": "string",
+      "required": true
+    },
+    "intro": {
+      "type": "text"
+    },
+    "finishes": {
+      "type": "component",
+      "repeatable": true,
+      "component": "finish.item",
+      "min": 1,
+      "max": 6
+    }
+  }
+}

@@ -20,15 +20,13 @@
     "sections": {
       "type": "dynamiczone",
       "components": [
-        "sections.preloader",
         "sections.hero",
-        "sections.specifications",
-        "sections.manifesto",
-        "sections.audience",
-        "sections.transition",
-        "sections.features",
-        "sections.inside-box",
-        "sections.colorways"
+        "sections.statement",
+        "sections.steps",
+        "sections.details",
+        "sections.specs",
+        "sections.finishes",
+        "sections.closing"
       ]
     }
   }

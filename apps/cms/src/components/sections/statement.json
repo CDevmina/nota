@@ -1,0 +1,20 @@
+{
+  "collectionName": "components_sections_statements",
+  "info": {
+    "displayName": "Statement",
+    "icon": "quote",
+    "description": "One large paragraph that fills in as you scroll past it."
+  },
+  "options": {},
+  "attributes": {
+    "anchorId": {
+      "type": "string",
+      "description": "Id the header links jump to, without the #. Keep it if you rename the section."
+    },
+    "text": {
+      "type": "text",
+      "required": true,
+      "description": "Keep it under about 220 characters so it fits one screen."
+    }
+  }
+}

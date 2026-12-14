@@ -1,9 +1,9 @@
 {
   "collectionName": "components_shared_order_modals",
   "info": {
-    "displayName": "Order Modal",
+    "displayName": "Waitlist form",
     "icon": "envelop",
-    "description": ""
+    "description": "Copy for the email signup dialog."
   },
   "options": {},
   "attributes": {

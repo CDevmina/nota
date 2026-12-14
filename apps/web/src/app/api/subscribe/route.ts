@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { subscribeSchema } from '@/lib/subscribe-schema';
 
 /**
- * Writes an order-modal signup into Strapi's `subscriber` collection.
+ * Writes a waitlist signup into Strapi's `subscriber` collection.
  *
  * Runs server-side so the browser never sees a Strapi token, and so the
  * honeypot and validation cannot be bypassed by editing the client.
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     body: JSON.stringify({
       data: {
         email: parsed.data.email,
-        source: 'homepage-order-modal',
+        source: 'waitlist',
         userAgent: request.headers.get('user-agent')?.slice(0, 255) ?? null,
         submittedAt: new Date().toISOString(),
       },

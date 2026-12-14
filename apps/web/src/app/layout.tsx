@@ -1,36 +1,25 @@
 import type { Metadata } from 'next';
-import { Instrument_Serif, Inter } from 'next/font/google';
+import { Bricolage_Grotesque } from 'next/font/google';
 import { getHomepage } from '@/lib/strapi';
 import './globals.css';
 
-const instrumentSerif = Instrument_Serif({
-  variable: '--font-instrument-serif',
+// One family for everything. Its width axis does the work a second typeface
+// would: condensed for the big numerals and headings, normal for reading.
+const bricolage = Bricolage_Grotesque({
+  variable: '--font-brico',
   subsets: ['latin'],
-  weight: '400',
+  axes: ['opsz', 'wdth'],
   display: 'swap',
 });
 
-const inter = Inter({
-  variable: '--font-inter',
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  display: 'swap',
-});
-
-/**
- * SEO comes from Strapi, including the robots directive.
- *
- * `noindex` defaults to true and stays on: the design belongs to UPROCK Studio
- * and the brief requires the tag. The CMS field exists so it is auditable, not
- * so it gets switched off.
- */
+/** SEO comes from Strapi, including whether search engines may index the page. */
 export async function generateMetadata(): Promise<Metadata> {
   const homepage = await getHomepage();
   const seo = homepage?.seo;
-  const noindex = seo?.noindex ?? true;
+  const noindex = seo?.noindex ?? false;
 
   return {
-    title: seo?.metaTitle ?? 'NŌTA',
+    title: seo?.metaTitle ?? 'Stint',
     description: seo?.metaDescription ?? undefined,
     alternates: seo?.canonicalUrl ? { canonical: seo.canonicalUrl } : undefined,
     robots: noindex
@@ -50,9 +39,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${inter.variable} h-full antialiased`}
+      className={bricolage.variable}
     >
-      <body className="min-h-full">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

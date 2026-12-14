@@ -16,16 +16,6 @@ export interface StrapiImage {
   mime: string;
 }
 
-/** A section's media slot. The reference art-directs per breakpoint. */
-export interface Media {
-  image: StrapiImage | null;
-  alt: string;
-  mobileImage: StrapiImage | null;
-  video: StrapiImage | null;
-  mobileVideo: StrapiImage | null;
-  poster: StrapiImage | null;
-}
-
 export interface Link {
   id: number;
   label: string;
@@ -66,18 +56,15 @@ export interface Seo {
 }
 
 export interface SiteSettings {
-  logo: StrapiImage | null;
+  brandName: string;
   headerLinks: Link[];
   cta: Cta | null;
   orderModal: OrderModal | null;
   footerTagline: string | null;
   footerNavTitle: string | null;
   footerLinks: Link[];
-  yearLabel: string | null;
-  year: string | null;
   copyright: string | null;
   credits: Credit[];
-  marqueeText: string | null;
 }
 
 /* ------------------------------------------------------------------ sections */
@@ -87,103 +74,73 @@ interface SectionBase {
   anchorId: string | null;
 }
 
-export interface PreloaderSection extends SectionBase {
-  __component: 'sections.preloader';
-  brandMark: StrapiImage | null;
-  durationMs: number | null;
-  suffix: string | null;
-}
-
 export interface HeroSection extends SectionBase {
   __component: 'sections.hero';
-  headlineTop: string;
-  headlineBottom: string;
-  media: Media | null;
-  /** Scroll-scrubbed sequence, in order. Empty falls back to the still image. */
-  frames: StrapiImage[];
+  heading: string;
+  intro: string;
+  dialMinutes: number;
+  dialUnit: string;
+  scrollHint: string | null;
 }
 
-export interface SpecificationsSection extends SectionBase {
-  __component: 'sections.specifications';
-  eyebrow: string | null;
-  title: string;
-  media: Media | null;
+export interface StatementSection extends SectionBase {
+  __component: 'sections.statement';
+  text: string;
+}
+
+export type Pose = 'twist' | 'run' | 'flip';
+
+export interface StepsSection extends SectionBase {
+  __component: 'sections.steps';
+  heading: string;
+  steps: { id: number; title: string; body: string; pose: Pose }[];
+}
+
+export type Focus = 'dial' | 'ring' | 'base' | 'port';
+
+export interface DetailsSection extends SectionBase {
+  __component: 'sections.details';
+  heading: string;
+  details: { id: number; title: string; body: string; focus: Focus }[];
+}
+
+export interface SpecsSection extends SectionBase {
+  __component: 'sections.specs';
+  heading: string;
   groups: { id: number; title: string; items: { id: number; label: string }[] }[];
 }
 
-export interface ManifestoSection extends SectionBase {
-  __component: 'sections.manifesto';
-  body: string;
-  showRule: boolean;
+export interface Finish {
+  id: number;
+  name: string;
+  note: string | null;
+  bodyColor: string;
+  dialColor: string;
+  ringColor: string;
 }
 
-export interface AudienceSection extends SectionBase {
-  __component: 'sections.audience';
-  label: string | null;
-  intro: { id: number; paragraph: string }[];
-  items: { id: number; title: string; body: string; indentLevel: number | null }[];
-  media: Media | null;
+export interface FinishesSection extends SectionBase {
+  __component: 'sections.finishes';
+  heading: string;
+  intro: string | null;
+  finishes: Finish[];
 }
 
-export interface TransitionSection extends SectionBase {
-  __component: 'sections.transition';
-  lineTop: string;
-  lineBottom: string;
-  mutedColor: string | null;
-  theme: 'light' | 'dark' | null;
+export interface ClosingSection extends SectionBase {
+  __component: 'sections.closing';
+  heading: string;
+  body: string | null;
+  buttonLabel: string;
 }
 
-export interface FeaturesSection extends SectionBase {
-  __component: 'sections.features';
-  slides: {
-    id: number;
-    headlineTop: string;
-    headlineMiddle: string | null;
-    headlineBottom: string | null;
-    cardTitle: string;
-    cardBody: string;
-    media: Media | null;
-  }[];
-}
-
-export interface InsideBoxSection extends SectionBase {
-  __component: 'sections.inside-box';
-  titleTop: string | null;
-  titleBottom: string;
-  subtitle: string | null;
-  description: string | null;
-  longCopy: string | null;
-  boxMedia: Media | null;
-  products: { id: number; title: string; body: string; media: Media | null }[];
-  tags: { id: number; label: string | null; media: Media | null }[];
-}
-
-export interface ColorwaysSection extends SectionBase {
-  __component: 'sections.colorways';
-  items: {
-    id: number;
-    name: string;
-    tagline: string;
-    gradientStart: string;
-    gradientEnd: string;
-    textColor: string;
-    media: Media | null;
-  }[];
-}
-
-/** Every entry the homepage dynamic zone can hold. */
 export type Section =
-  | PreloaderSection
   | HeroSection
-  | SpecificationsSection
-  | ManifestoSection
-  | AudienceSection
-  | TransitionSection
-  | FeaturesSection
-  | InsideBoxSection
-  | ColorwaysSection;
-
-export type SectionComponent = Section['__component'];
+  | StatementSection
+  | StepsSection
+  | DetailsSection
+  | SpecsSection
+  | FinishesSection
+  | ClosingSection;
 
 export interface Homepage {
   seo: Seo | null;

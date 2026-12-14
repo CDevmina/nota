@@ -467,15 +467,13 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     sections: Schema.Attribute.DynamicZone<
       [
-        'sections.preloader',
         'sections.hero',
-        'sections.specifications',
-        'sections.manifesto',
-        'sections.audience',
-        'sections.transition',
-        'sections.features',
-        'sections.inside-box',
-        'sections.colorways',
+        'sections.statement',
+        'sections.steps',
+        'sections.details',
+        'sections.specs',
+        'sections.finishes',
+        'sections.closing',
       ]
     >;
     seo: Schema.Attribute.Component<'shared.seo', false>;
@@ -488,7 +486,7 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
 export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
   collectionName: 'site_settings';
   info: {
-    description: 'Header, footer and the order modal \u2014 chrome shared by every page.';
+    description: 'Header, footer and the waitlist form: the parts every page shares.';
     displayName: 'Site Settings';
     pluralName: 'site-settings';
     singularName: 'site-setting';
@@ -497,6 +495,9 @@ export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    brandName: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'Stint'>;
     copyright: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -514,22 +515,18 @@ export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
       'api::site-setting.site-setting'
     > &
       Schema.Attribute.Private;
-    logo: Schema.Attribute.Media<'images'>;
-    marqueeText: Schema.Attribute.String;
     orderModal: Schema.Attribute.Component<'shared.order-modal', false>;
     publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    year: Schema.Attribute.String;
-    yearLabel: Schema.Attribute.String & Schema.Attribute.DefaultTo<'Year'>;
   };
 }
 
 export interface ApiSubscriberSubscriber extends Struct.CollectionTypeSchema {
   collectionName: 'subscribers';
   info: {
-    description: 'Email captures from the order modal. Public role may create only, never read.';
+    description: 'Waitlist signups. The Public role may create only, never read.';
     displayName: 'Subscriber';
     pluralName: 'subscribers';
     singularName: 'subscriber';
@@ -551,8 +548,7 @@ export interface ApiSubscriberSubscriber extends Struct.CollectionTypeSchema {
     > &
       Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
-    source: Schema.Attribute.String &
-      Schema.Attribute.DefaultTo<'homepage-order-modal'>;
+    source: Schema.Attribute.String & Schema.Attribute.DefaultTo<'waitlist'>;
     submittedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
