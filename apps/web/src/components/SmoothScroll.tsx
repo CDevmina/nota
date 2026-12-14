@@ -3,11 +3,9 @@
 import { useEffect } from 'react';
 
 /**
- * Lenis, desktop only.
- *
- * The reference gates smooth scroll at 992px and leaves touch devices on native
- * scrolling — matching that exactly, including the breakpoint. Loaded lazily so
- * mobile never pays for the bytes.
+ * Lenis smooth scroll, on screens 992px and wider only. Touch devices keep
+ * native scrolling, which already has momentum. Loaded lazily so phones never
+ * download it.
  */
 export default function SmoothScroll() {
   useEffect(() => {
@@ -21,7 +19,7 @@ export default function SmoothScroll() {
     import('lenis').then(({ default: Lenis }) => {
       if (cancelled) return;
 
-      // Values read off the reference's own Lenis config.
+      // Long enough to feel weighted, short enough not to lag behind the wheel.
       lenis = new Lenis({
         duration: 1.2,
         lerp: 0.08,

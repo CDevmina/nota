@@ -1,104 +1,207 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /*
- * Type scale measured off the reference at a 1456px viewport.
- * See CLAUDE.md — every figure here has a recorded measurement behind it.
- * Sizes are fluid (vw) above the mobile breakpoint and clamp below it, because
- * 6.67vw at 375px would be unreadably small.
+ * Stint. The palette comes from the object: bead-blasted aluminium for the
+ * light ground, anodised slate for the dark one, and the warm light of the
+ * ring as the only accent. The accent is kept for things that are lit, so it
+ * means "this is the light" wherever it appears.
  */
 :root {
-  --font-display: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
-  --font-ui: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --alu: #dfe2e5;
+  --alu-deep: #cbd0d5;
+  --slate: #2b3037;
+  --slate-raised: #363c44;
+  --ink: #1a1d21;
+  --fog: #6c747d;
+  --fog-on-dark: #9aa3ad;
+  --light: #ffb04a;
 
-  /* display serif, two tiers */
-  --size-display: clamp(2.5rem, 6.67vw, 8rem);
-  --size-display-lg: clamp(3rem, 10.42vw, 12rem);
-
-  /* Inter */
-  --size-card-title: clamp(1.0625rem, 1.53vw, 1.75rem);
-  --size-label: clamp(0.8125rem, 1.11vw, 1.125rem);
-
-  --muted: #666666;
-  --muted-light: #999999;
-
-  --black: #000000;
-  --white: #ffffff;
-
-  --header-h: 96px;
-}
-
-@media (max-width: 991px) {
-  :root {
-    --header-h: 76px;
-  }
-}
-
-@theme inline {
-  --font-display: var(--font-display);
-  --font-ui: var(--font-ui);
+  --font: var(--font-brico), system-ui, sans-serif;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --header-h: 72px;
 }
 
 html {
-  /* Lenis drives scrolling on desktop; native smooth would fight it. */
-  scroll-behavior: auto;
+  background: var(--alu);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 100%;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--black);
-  color: var(--white);
-  font-family: var(--font-ui);
-  -webkit-font-smoothing: antialiased;
+  font-size: 1.0625rem;
+  line-height: 1.55;
 }
 
-/* ---- shared type roles ---------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 3px;
+}
 
-.display {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--size-display);
+::selection {
+  background: var(--light);
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------ type scale */
+
+.section-heading {
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+  font-weight: 650;
+  font-variation-settings: 'wdth' 85;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
-.display-lg {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--size-display-lg);
-  line-height: 0.8;
-  letter-spacing: -0.05em;
-  text-wrap: balance;
-}
+/* ---------------------------------------------------------------- button */
 
-.card-title {
-  font-family: var(--font-ui);
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.95em 1.6em;
+  border-radius: 999px;
+  background: var(--slate);
+  color: var(--alu);
   font-weight: 600;
-  font-size: var(--size-card-title);
+  font-size: 1rem;
   line-height: 1;
-  letter-spacing: -0.07em;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.button:hover {
+  background: var(--slate-raised);
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.button--small {
+  padding: 0.7em 1.2em;
+  font-size: 0.9375rem;
+}
+.button--full {
+  width: 100%;
+}
+.button--light,
+.header-on-dark .site-header .button {
+  background: var(--alu);
+  color: var(--slate);
+}
+.button--light:hover,
+.header-on-dark .site-header .button:hover {
+  background: #fff;
 }
 
-.label {
-  font-family: var(--font-ui);
-  font-weight: 500;
-  font-size: var(--size-label);
-  line-height: 1;
-  letter-spacing: -0.04em;
+/* ---------------------------------------------------------------- header */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  padding-inline: var(--gutter);
+  color: var(--ink);
+  transition:
+    transform 0.35s ease,
+    color 0.2s;
+}
+.header-hidden .site-header {
+  transform: translateY(-100%);
+}
+.header-on-dark .site-header {
+  color: var(--alu);
 }
 
-.spec-item {
-  font-family: var(--font-ui);
-  font-weight: 500;
-  font-size: var(--size-label);
-  line-height: 1.3;
-  letter-spacing: -0.05em;
+.wordmark {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 75;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
 }
+
+.site-nav {
+  display: flex;
+  gap: 1.75rem;
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+.site-nav a {
+  opacity: 0.75;
+}
+.site-nav a:hover {
+  opacity: 1;
+}
+
+.site-header__end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mobile-menu {
+  display: none;
+}
+.mobile-menu__toggle {
+  font-weight: 600;
+  padding: 0.5rem 0;
+}
+.mobile-menu__panel {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--header-h) + 2rem) var(--gutter) 2.5rem;
+  background: var(--slate);
+  color: var(--alu);
+}
+.mobile-menu__panel nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 2.5rem;
+  font-weight: 650;
+  font-variation-settings: 'wdth' 80;
+  line-height: 1.1;
+}
+/* The open menu is dark, so the header over it must be light. */
+.site-header:has(.mobile-menu__panel) {
+  color: var(--alu);
+  transform: none;
+}
+
+@media (max-width: 899px) {
+  .site-nav,
+  .hide-mobile {
+    display: none;
+  }
+  .mobile-menu {
+    display: block;
+  }
+}
+
+/* --------------------------------------------------------- scroll camera */
 
 /*
- * Sticky camera — the primitive behind every scroll effect on the reference.
- * A tall parent scrolls past a child that holds still. No ScrollTrigger pin,
- * so there is no pin-spacer and no iOS viewport-unit breakage.
+ * A tall block with a screen-height sticky child: the child holds still while
+ * the block scrolls past, and the block's progress (--p) drives what's inside.
  */
+.scroll-stage {
+  --p: 0;
+  position: relative;
+  height: calc(var(--screens) * 100svh);
+}
 .camera {
   position: sticky;
   top: 0;
@@ -107,49 +210,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .camera {
-    position: static;
-    height: auto;
-    min-height: 100svh;
+  html {
+    scroll-behavior: auto;
   }
-}
-
-/* ======================================================================
-   Scroll choreography — desktop only (≥992px)
-   Every value below comes from docs/reference-behaviour-spec.md, measured
-   off the reference at 1440x900. Below 992px the reference ships separate
-   markup with no cameras and no animation, so all of this collapses.
-   ====================================================================== */
-
-.scroll-stage {
-  --p: 0;
-  height: auto;
-}
-
-.camera {
-  position: relative;
-  min-height: 100svh;
-}
-
-@media (min-width: 992px) {
-  .scroll-stage {
-    height: calc(var(--screens, 2) * 100svh);
-    margin-top: calc(var(--pull-up, 0) * -100svh);
-  }
-
-  .camera {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    min-height: 0;
-    overflow: hidden;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
   .scroll-stage {
     height: auto;
-    margin-top: 0;
   }
   .camera {
     position: relative;
@@ -158,1183 +223,580 @@ body {
   }
 }
 
-/* ---- staircase wipe: 6 columns, translateY(100%) -> 0, staggered ------ */
-.stair {
-  position: absolute;
-  inset: 0;
+/* ------------------------------------------------------------------ hero */
+
+.hero__camera {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: 1fr auto;
+  padding: calc(var(--header-h) + 2rem) var(--gutter) 2rem;
 }
 
-.stair-panel {
-  background: var(--white);
-  /* Column i starts at i * 0.1 of progress and takes 0.5 to arrive, which
-     reproduces the measured finish points of 0.5, 0.6, 0.7, 0.8, 0.9, 1.0. */
-  /* Ease-in rather than linear: the reference's columns start slowly and
-     accelerate, which is what makes the staircase read as uneven steps rather
-     than a flat diagonal ramp. */
-  --raw: clamp(0, (var(--p) - var(--i) * 0.1) * 2, 1);
-  --travel: calc(100% - var(--raw) * var(--raw) * 100%);
-  translate: 0 var(--travel);
-  /* Subpixel column widths leave 1px hairlines between the panels once they
-     land — visible on the reference too. Overlapping each panel by a pixel
-     closes them without changing the staircase. */
-  margin-right: -1px;
-}
-
-/* The dark wipe after "Works with smart paper" comes DOWN from the top edge
-   instead of up from the bottom, so the same travel runs negative. */
-.stair[data-direction='down'] .stair-panel {
-  translate: 0 calc(-1 * var(--travel));
-}
-
-.stair-dim {
+/*
+ * The number the dial is set to, as big as the screen allows. It sits behind
+ * the object in a tone just off the ground, so it reads as part of the room
+ * rather than as a label.
+ */
+.hero__count {
   position: absolute;
-  inset: 0;
-  background: var(--black);
-  /* Reaches 0.75 as the reference does, then goes the rest of the way to
-     solid over the last fifth — by which point the columns have nearly
-     covered anyway. Without it the *incoming* section showed through the
-     staggered gaps as a grey block at the bottom right. */
-  opacity: clamp(0, calc(var(--p) * 0.75), 0.75);
-}
-
-/* ---- circular mask: scale(0) -> scale(4.5), eased, done by p=0.8 ------ */
-.disc {
-  position: absolute;
-  left: 50%;
+  right: calc(var(--gutter) - 0.04em);
   top: 50%;
-  width: 40svh;
-  height: 40svh;
-  margin: -20svh 0 0 -20svh;
-  border-radius: 50%;
-  background: var(--white);
-  scale: clamp(0, calc(var(--p) * 1.25 * 4.5), 4.5);
-}
-
-/* ---- specifications: measured translate distances --------------------- */
-.spec-head {
-  translate: 0 calc(269px * (1 - clamp(0, var(--p) * 4, 1)));
-  opacity: clamp(0, calc(var(--p) * 4), 1);
-}
-
-.spec-nib {
-  translate: 0 calc(728px * (1 - clamp(0, var(--p) * 1.6, 1)));
-}
-
-.spec-card {
-  /* Cards begin after p=0.25 and finish together at p=1, staggered by index. */
-  translate: 0
-    calc(419px * (1 - clamp(0, (var(--p) - 0.25 - var(--i) * 0.08) * 2.2, 1)));
-}
-
-/* ---- manifesto: per character, #666666 -> #ffffff over first 17% ------ */
-.scrub-char {
-  /* The manifesto resolves over the first 17% of its stage; a standalone
-     ScrubReveal measures its own 0..1 and sets --scrub-window to 1. */
-  color: color-mix(
-    in srgb,
-    var(--scrub-to, #ffffff)
-      calc((var(--p) / var(--scrub-window, 0.17) * var(--chars) - var(--i)) * 100%),
-    var(--scrub-from, #666666)
-  );
-}
-
-/* A self-measuring reveal spans its whole travel rather than a slice of it. */
-[style*="--scrub-from"] {
-  --scrub-window: 1;
-}
-
-/* ---- stepped sections: continuous, scroll-linked, no transitions -------
- *
- * The reference does not step between slides. Sampling it mid-scroll caught
- * opacity at 0.5564 / 0.7512 / 0.4436 and scale at 1.3557 / 0.9557 — those are
- * functions of scroll position, not midpoints of a timed transition.
- *
- * For slide i of n, with the stage progress p:
- *     t = p * (n - 1) - i
- * so a slide is fully active at t = 0 and its neighbours sit at t = ±1.
- *
- *     opacity = 1 - |t|      linear crossfade, summing to 1 between neighbours
- *     scale   = 1 - 0.4t     1.4 entering, 1 active, 0.6 leaving
- *
- * |t| is expressed as min() of two clamps because abs() is not safe to rely on
- * yet. Nothing here transitions: the value *is* the scroll position, so motion
- * tracks the wheel exactly and reverses precisely on the way back up.
- */
-.slide {
-  position: absolute;
-  inset: 0;
-  --t: calc(var(--p) * var(--last) - var(--i));
-  /*
-   * Fade IN only, and stay. A slide is painted over by every later one, so it
-   * never needs to fade out — and it must not, because two half-transparent
-   * gradients blend rather than cross over. That blend is what put a purple
-   * frame between Mist Blue and Precision Red.
-   */
-  /*
-   * The fade runs over the last quarter of a step rather than the whole step.
-   * A full step left two slides part-visible for most of the scroll, which is
-   * what read as the carousel never settling on one image.
-   */
-  opacity: clamp(0, calc((var(--t) + 0.25) * 4), 1);
-  will-change: opacity;
-}
-
-.slide-media {
-  scale: clamp(0.6, calc(1 - 0.4 * var(--t)), 1.4);
-  will-change: scale;
-}
-
-/*
- * Colourways headline. The reference offsets it behind the background, so the
- * incoming scene reaches full opacity while the outgoing words are still
- * going.
- *
- * Opacity only — no blur. I added a blur here to stop both labels being
- * readable at once, but the reference does not have one: it crossfades sharp,
- * and two sharp labels overlapping briefly is what it actually looks like.
- * The blur also left the last label permanently soft as the section scrolled
- * away, because nothing reset it.
- *
- * Unlike the scene, a headline DOES have to fade out: the words differ per
- * state and would otherwise pile up.
- */
-.slide-trail {
-  --t: calc(var(--p) * var(--last) - var(--i) + 0.18);
-  opacity: min(clamp(0, calc(var(--t) + 1), 1), clamp(0, calc(1 - var(--t)), 1));
-}
-
-/* Headings and pagination fade out at the very end of the carousel. */
-.stage-fade-out {
-  opacity: clamp(0, calc((0.94 - var(--p)) * 16), 1);
-}
-
-/* Segments track the same continuous value rather than snapping on a class. */
-.seg {
-  height: 2px;
-  width: 40px;
-  background: currentColor;
-  --t: calc(var(--p) * var(--last) - var(--i));
-  opacity: calc(
-    0.3 + 0.7 * min(clamp(0, calc(var(--t) + 1), 1), clamp(0, calc(1 - var(--t)), 1))
-  );
-}
-
-/* ---- below 992px, and under reduced motion, nothing animates ---------- */
-@media (max-width: 991px), (prefers-reduced-motion: reduce) {
-  .stair,
-  .stair-dim,
-  .disc {
-    display: none;
-  }
-
-  .spec-head,
-  .spec-nib,
-  .spec-card {
-    translate: none;
-    opacity: 1;
-  }
-
-  .scrub-char {
-    color: var(--scrub-to, #ffffff);
-  }
-
-  .slide {
-    position: relative;
-    opacity: 1;
-    transition: none;
-  }
-
-  .slide-media {
-    scale: 1;
-    transition: none;
-  }
-
-  .stage-fade-out {
-    opacity: 1;
-  }
-}
-
-/* ======================================================================
-   Header — small sans wordmark, left-aligned links, white widget on the
-   right, no bar and no divider. Hides on scroll down, returns on scroll up.
-   ====================================================================== */
-:root {
-  --header-ink: var(--white);
-}
-
-.header-on-light {
-  --header-ink: var(--black);
-}
-
-.site-header {
-  color: var(--header-ink);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.header-hidden .site-header {
-  transform: translateY(-140%);
-}
-
-/* The wordmark is a small grotesk mark, not the display serif. */
-.wordmark {
-  font-family: var(--font-ui);
-  font-weight: 600;
-  font-size: 20px;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--header-ink);
-}
-
-.nav-link {
-  font-family: var(--font-ui);
-  font-weight: 500;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  color: var(--header-ink);
-  transition: opacity 0.2s ease;
-}
-
-.nav-link:hover {
-  opacity: 0.6;
-}
-
-.nav-link:focus-visible,
-.wordmark:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-  border-radius: 2px;
-}
-
-/* The white widget holds the brand mark and the black Order button, and stays
-   white on any background — on the reference it never inverts. */
-.header-widget {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  background: var(--white);
-  padding: 16px 18px;
-  border-radius: 4px;
-}
-
-.brand-mark {
-  width: 22px;
-  height: 22px;
-  background: var(--black);
-  /* The four-lobed brand glyph, approximated with a radial mask. */
-  clip-path: polygon(
-    50% 0%, 68% 32%, 100% 50%, 68% 68%, 50% 100%, 32% 68%, 0% 50%, 32% 32%
-  );
-}
-
-/*
- * Order button. The reference's is a black rectangle with a tiny radius inside
- * the white widget, not a pill. "Nota One" is set in a mid grey; at white/50 on
- * black it fell under WCAG AA, so it is lifted to a contrast-passing grey.
- */
-.order-button {
-  display: inline-flex;
-  background: var(--black);
-  color: var(--white);
-  padding: 13px 18px;
-  border-radius: 4px;
-  transition: opacity 0.2s ease;
-}
-
-.order-button:hover {
-  opacity: 0.85;
-}
-
-.order-button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
-.order-button__product {
-  margin-left: 0.5em;
-  /* #9a9a9a on black is 6.4:1 — passes AA for this size. white/50 was 4.0:1. */
-  color: #9a9a9a;
-}
-
-/* ---- type scale corrections ------------------------------------------- */
-/*
- * Measured against the reference: the manifesto and the carousel titles sit at
- * about 46px, not the 75-80px we had, and body copy is 22px semibold rather
- * than 14px regular.
- */
-/*
- * The manifesto. Normal tracking: the reference only tightens its big display
- * headings, and the negative value here made this block read as condensed.
- * 40px on a 54px line box at 1280.
- */
-.display-mid {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.75rem, 3.13vw, 2.9rem);
-  line-height: 1.35;
-  letter-spacing: normal;
-}
-
-.body-lead {
-  font-family: var(--font-ui);
-  font-weight: 500;
-  font-size: clamp(1rem, 1.5vw, 1.375rem);
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-}
-
-/* ---- circle reveal must clear the corners ----------------------------- */
-/*
- * The disc has to exceed the viewport diagonal or black wedges stay in the
- * corners. 160svmax is comfortably past it at any aspect ratio.
- */
-.disc {
-  width: 160svmax;
-  height: 160svmax;
-  margin: -80svmax 0 0 -80svmax;
-  scale: clamp(0, calc(var(--p) * 1.35), 1);
-}
-
-/* ---- sharper crossfades: only a brief overlap ------------------------- */
-.slide,
-.slide-trail {
-  opacity: min(
-    clamp(0, calc((var(--t) + 1) * 3.4), 1),
-    clamp(0, calc((1 - var(--t)) * 3.4), 1)
-  );
-}
-
-/* ---- colourways: pen inside the viewport, labels never wrap ----------- */
-.colorway-scene {
-  object-fit: contain;
-  object-position: center;
-}
-
-/*
- * The headline sits around the pen, not above it. Measured at 1440x900: a
- * full-width row centred at y = 401, the name right-aligned in the left half
- * and the tagline left-aligned in the right half, with a 144px gutter between
- * them that the pen stands in. 144 / 1440 = 10vw.
- */
-.colorway-grid {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 1fr 10vw 1fr;
-  align-items: center;
-}
-
-.colorway-name {
-  justify-self: end;
-  text-align: right;
-}
-
-.colorway-tagline {
-  justify-self: start;
-  text-align: left;
-}
-
-.colorway-name,
-.colorway-tagline {
-  white-space: nowrap;
-}
-
-@media (max-width: 991px) {
-  .colorway-grid {
-    position: static;
-    display: block;
-    padding: 0 16px;
-  }
-
-  .colorway-name,
-  .colorway-tagline {
-    justify-self: auto;
-    text-align: center;
-    white-space: normal;
-  }
-}
-
-/* ---- footer ------------------------------------------------------------ */
-/* Measured on the reference at 1440: 24.05px / 600 / 27.66px line box in a
-   390px column, and nav links at 15.98px on a line-height of exactly 1. */
-.footer-tagline {
-  font-family: var(--font-ui);
-  font-weight: 600;
-  font-size: clamp(1rem, 1.67vw, 1.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  max-width: 27vw;
-}
-
-.footer-nav a {
-  font-weight: 600;
-  line-height: 1;
-}
-
-/* Audience items enter from the right, staggered, as on the reference. */
-/*
- * The items start 120px to the right and slide in. That pushes them past the
- * viewport edge, which gave the whole document a horizontal scrollbar
- * (1517px against a 1440px viewport) — so the section clips.
- *
- * `clip`, not `hidden`: `overflow: hidden` on an ancestor turns it into a
- * scroll container and kills `position: sticky` inside it, and this section
- * contains the pen card's sticky camera.
- */
-.audience-section {
-  overflow-x: clip;
-}
-
-.audience-item {
-  opacity: 0;
-  translate: 120px 0;
-  transition: opacity 0.6s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.audience-item.is-in {
-  opacity: 1;
-  translate: 0 0;
-}
-
-@media (max-width: 991px), (prefers-reduced-motion: reduce) {
-  .audience-item {
-    opacity: 1;
-    translate: 0 0;
-    transition: none;
-  }
-}
-
-/* ---- specs: frosted middle card, pen passes behind it ------------------ */
-.spec-card[data-frosted='true'] {
-  background: rgb(255 255 255 / 0.55);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-/* ---- wipes cover the outgoing section rather than revealing the next --- */
-/*
- * The camera clips, so the columns can only ever expose what is behind them in
- * this stage — not the following section. Without the opaque ground the steps
- * acted as a window onto whatever came next.
- */
-.wipe-camera {
-  overflow: hidden;
-  isolation: isolate;
-}
-
-/* The circle reveal darkens the outgoing scene before it opens, as measured. */
-.disc-dim {
-  position: absolute;
-  inset: 0;
-  background: var(--black);
-  opacity: clamp(0, calc(var(--p) * 4), 0.85);
-}
-
-/*
- * Detail bento (`section.details` on the reference).
- *
- * A plain block, deliberately: sampling the reference's cards at five scroll
- * depths returns `transform: none` and `opacity: 1` every time. There is no
- * camera and no scroll effect here — the only transform is a permanent
- * `scale(1.3)` on the image, which crops it rather than animating it.
- *
- * Radii were measured at two widths (80.06px at 1440, 61.95px at 1024) and fit
- * the line `17px + 4.35vw`; the two larger tiers are 2.5x and 5x that, which
- * reproduces the measured 200px and 400px at 1440.
- */
-.detail-bento {
-  --bento-gap: 1.39vw;
-  --radius-sm: calc(17px + 4.35vw);
-  --radius-lg: calc(42.5px + 10.875vw);
-  --radius-xl: calc(85px + 21.75vw);
-  padding: 0 2.78vw;
-}
-
-.detail-bento__column {
+  transform: translateY(-54%);
   display: flex;
   flex-direction: column;
-  gap: 0;
-  padding: 2.78vw 0;
-}
-
-.detail-bento__row {
-  display: flex;
-  flex-direction: row;
-  gap: var(--bento-gap);
-}
-
-.detail-bento__row--center {
-  align-items: center;
-}
-
-.detail-bento__row--top {
-  align-items: flex-start;
-}
-
-/* The two left cards stack so the tall arch beside them sets the row height. */
-.detail-bento__stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bento-gap);
-  width: 50%;
-}
-
-.detail-bento__video {
-  padding: var(--bento-gap) 0;
-}
-
-.detail-bento__overflow {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--bento-gap);
-  margin-top: var(--bento-gap);
-}
-
-.detail-card {
-  position: relative;
-  overflow: hidden;
-  background: #111;
-}
-
-.detail-card[data-radius='sm'] {
-  border-radius: var(--radius-sm);
-}
-.detail-card[data-radius='lg'] {
-  border-radius: var(--radius-lg);
-}
-.detail-card[data-radius='xl'] {
-  border-radius: var(--radius-xl);
-}
-
-/*
- * The image is over-scaled and centred rather than fitted. That is what the
- * reference does, and it is why the cards can carry six different aspect
- * ratios without anyone having to re-crop the source art.
- */
-.detail-card__media,
-.detail-card picture,
-.detail-card video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Only the stills are over-scaled. The reference's video card measured
-   `transform: none`, so it is fitted, not cropped. */
-.detail-card picture img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.3);
-}
-
-/*
- * The pill is centred on the product, not tucked into a corner. In the corner
- * it was clipped by the large radii on the stadium and arch cards — "d colors.
- * Personal expression", "…le control button".
- */
-.detail-card__label {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  padding: 8px 16px;
-  border-radius: 100px;
-  background: rgb(20 20 20 / 0.55);
-  backdrop-filter: blur(10px);
-  color: #fff;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  /* The pill is sized by its text; without this a two-word label wraps to two
-     lines at narrow widths and the pill grows into a rectangle. */
-  white-space: nowrap;
-}
-
-/*
- * Below the reference's own 992px breakpoint the bento collapses to a single
- * column. The measured aspect ratios are kept — they are the crop, not the
- * layout — but every card spans the full width.
- */
-@media (max-width: 991px) {
-  .detail-bento {
-    --bento-gap: 12px;
-    padding: 0 16px;
-  }
-
-  .detail-bento__row,
-  .detail-bento__stack,
-  .detail-bento__overflow {
-    display: flex;
-    flex-direction: column;
-    gap: var(--bento-gap);
-    width: 100%;
-  }
-
-  .detail-bento__row {
-    gap: var(--bento-gap);
-  }
-
-  .detail-card {
-    width: 100% !important;
-  }
-
-  .detail-bento__column {
-    gap: var(--bento-gap);
-    padding: 24px 0;
-  }
-
-  .detail-card__label {
-    padding: 6px 12px;
-    white-space: normal;
-    text-align: center;
-    max-width: 80%;
-  }
-}
-
-/*
- * "Inside the box" — the box photo and the two product cards.
- *
- * All three are the same panel: measured on the reference at 1440x900, the
- * caption sits 20px inside the top-right corner in a 360px block, and its
- * description hangs a further 60px in at 300px wide. Expressed in vw so the
- * proportion holds: 20px = 1.39vw, 360px = 25vw, 60px = 4.17vw, 300px =
- * 20.83vw.
- */
-.inside-column {
-  padding: 6vw 2.78vw;
-}
-
-.inside-products {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.39vw;
-  margin-top: 6vw;
-}
-
-.inside-panel {
-  position: relative;
-  width: 100%;
-}
-
-.inside-panel__frame {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  background: #f1f1f1;
-}
-
-.inside-panel__media,
-.inside-panel picture,
-.inside-panel picture img,
-.inside-panel video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* The caption appears only once the image is solid. It was readable the whole
-   time the stripes were still running, which the reference never does. */
-.inside-panel__caption {
-  position: absolute;
-  top: 1.39vw;
-  right: 1.39vw;
-  width: 25vw;
-  opacity: clamp(0, calc((var(--blind-p, 1) - 0.85) * 6.67), 1);
-}
-
-.inside-panel__body {
-  margin-left: 4.17vw;
-  margin-top: 0.7vw;
-  width: 20.83vw;
-  font-family: var(--font-ui);
-  font-weight: 400;
-  font-size: 1.25vw;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
-  color: rgb(0 0 0 / 0.72);
-}
-
-/*
- * Venetian blinds. 25 slats on the reference, each 1/25th of the panel, and
- * they *thin* rather than slide — `scaleY` toward their own top edge, so the
- * image appears in bands that widen until they meet.
- *
- * `--p` is written by BlindReveal once per frame. `--t` is this slat's own
- * progress: the flat variant retracts them together, and the diagonal variant
- * offsets each by its index so the uncovered edge travels at an angle.
- */
-.blind {
-  --p: 0;
-  position: absolute;
-  inset: 0;
+  align-items: flex-end;
+  color: var(--alu-deep);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 75;
+  font-variant-numeric: tabular-nums;
+  font-size: min(62svh, 44vw);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
   pointer-events: none;
+  user-select: none;
+}
+.hero__unit {
+  margin-top: 0.4rem;
+  margin-right: 0.3rem;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variation-settings: 'wdth' 100;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--fog);
 }
 
-.blind-slat {
-  --t: var(--p);
+.hero__object {
   position: absolute;
-  left: 0;
-  width: 100%;
-  height: calc(100% / var(--slats));
-  top: calc(var(--i) * 100% / var(--slats));
-  background: #fff;
-  transform-origin: top;
-  transform: scaleY(clamp(0, 1 - var(--t), 1));
+  inset: 0 0 0 30%;
 }
 
-/* Each slat starts a little later than the one above it, which drags the
-   uncovered edge diagonally across the card. The 0.6 leaves enough of the
-   range for the last slat to finish inside the same scroll distance. */
-.blind[data-diagonal] .blind-slat {
-  --t: calc((var(--p) - var(--i) / var(--slats) * 0.6) / 0.4);
+.hero__copy {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: end;
+  max-width: 34rem;
+  padding-bottom: 3.5rem;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .blind {
-    display: none;
-  }
-}
-
-@media (max-width: 991px) {
-  .inside-column {
-    padding: 48px 16px;
-  }
-
-  .inside-products {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-top: 32px;
-  }
-
-  /* The caption cannot sit in the corner of a phone-width panel, so it goes
-     under the image and the hanging indent is dropped. */
-  .inside-panel__frame {
-    border-radius: 4px;
-  }
-
-  .inside-panel__caption {
-    position: static;
-    width: 100%;
-    margin-top: 12px;
-  }
-
-  .inside-panel__body {
-    margin-left: 0;
-    width: 100%;
-    font-size: 14px;
-  }
-}
-
-/*
- * Black stepped tower (`who-transition` on the reference).
- *
- * Four stacked tiers whose heights fill the camera exactly and whose *widths*
- * grow, each tier wider than the one above, so a centred ziggurat rises out of
- * where the pen was standing. `--w` is the tier's final width as a share of the
- * viewport; `--i` is its index from the top.
- *
- * The bottom tier leads and each tier above starts 0.05 of progress later,
- * squared so the growth accelerates. Fitted to the samples 0/0/0/16 at p=0.2,
- * 5/27/87/228 at p=0.6, and full by p=0.8.
- */
-.tower {
-  position: absolute;
-  inset: 0;
+.hero__heading {
   display: flex;
   flex-direction: column;
-  /*
-   * Transparent on purpose. The tiers are black and are drawn over the live,
-   * still-pinned specifications screen — that is the whole effect. I gave this
-   * a white background earlier to stop the tiers vanishing into the page's
-   * black ground, but the real problem was that the stage did not overlap the
-   * specs camera at all; the white then rose over the pinned content and cut
-   * the cards, the pen and the heading off from the bottom. The pull-up fixes
-   * the cause, so the white can go.
-   */
+  font-size: clamp(2.75rem, 6.4vw, 6.75rem);
+  font-weight: 750;
+  font-variation-settings: 'wdth' 78;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+.hero__intro {
+  margin-top: 1.5rem;
+  max-width: 28rem;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+.hero__hint {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--fog);
+  opacity: calc(1 - var(--p) * 4);
 }
 
-/*
- * Every tier ends at the full viewport width, so the screen is solid black
- * before the section releases — previously they capped at their own measured
- * width and the widest never got past 54vw, leaving the corners white and a
- * flat black edge to arrive from the next section instead.
- *
- * They finish widest-first: T4 at p = 0.67, T3 at 0.80, T2 at 0.95, T1 last,
- * which is the order the reference clears its corners in. The curves are
- * approximations of the measured samples — exact at the endpoints, close in
- * between — using repeated multiplication rather than pow().
- */
-.tower-tier {
-  --t: 0;
-  align-self: center;
-  width: calc(var(--t) * 100vw);
-  background: var(--black);
-}
-
-.tower-tier:nth-child(1) {
-  --r: clamp(0, var(--p), 1);
-  --t: calc(var(--r) * var(--r) * var(--r));
-}
-
-.tower-tier:nth-child(2) {
-  --r: clamp(0, var(--p) / 0.95, 1);
-  --t: calc(var(--r) * var(--r) * var(--r));
-}
-
-.tower-tier:nth-child(3) {
-  --r: clamp(0, var(--p) / 0.8, 1);
-  --t: calc(var(--r) * var(--r));
-}
-
-.tower-tier:nth-child(4) {
-  --t: clamp(0, var(--p) / 0.67, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tower {
+@media (max-width: 899px) {
+  .hero__camera {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .hero__copy {
+    grid-row: 1;
+    align-self: start;
+    padding-bottom: 0;
+  }
+  .hero__intro {
+    font-size: 1.0625rem;
+  }
+  .hero__object {
+    inset: 38% 0 0 0;
+  }
+  .hero__count {
+    top: auto;
+    bottom: 1.5rem;
+    transform: none;
+    font-size: 40vw;
+  }
+  .hero__hint {
     display: none;
   }
 }
 
-/*
- * Pen card — the clip that grows to fill the screen at the end of "Who it's
- * for" (`who__video-camera` on the reference).
- *
- * The frame is a fixed 1360 x 900 box (94vw, one viewport tall) and the video
- * inside it is what moves. Three straight segments reproduce the measured
- * curve: held at 0.5 until p = 0.4, growing to ~1 by 0.85, then easing back
- * and fading as the next section's curtain takes over.
- *
- *   --grow   0 until p = 0.4, then 0 -> 1 across 0.4 -> 0.85
- *   --settle 0 until p = 0.85, then 0 -> 1 across 0.85 -> 1
- */
-.pen-card {
+@media (prefers-reduced-motion: reduce) {
+  .hero__camera {
+    min-height: 100svh;
+  }
+}
+
+/* ------------------------------------------------------------- statement */
+
+.statement {
+  background: var(--slate);
+  color: var(--alu);
+}
+.statement__camera {
   display: grid;
   place-items: center;
-  /* The audience section already carries the 2.78vw gutter; adding it again
-     here stacked two of them and left the frame at 1280 rather than 1360. */
-  padding: 0;
+  padding: var(--header-h) var(--gutter);
+}
+.statement__text {
+  max-width: 22em;
+  font-size: clamp(1.75rem, 3.9vw, 3.6rem);
+  font-weight: 550;
+  font-variation-settings: 'wdth' 88;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
 }
 
-.pen-card__frame {
-  position: relative;
-  width: 100%;
-  height: 100svh;
-  overflow: hidden;
+/*
+ * Each letter goes from dim to full as --p passes its position in the
+ * paragraph. The paragraph finishes filling at 80% so the last screen of
+ * scroll shows it complete.
+ */
+.scrub-char {
+  --at: calc(var(--i) / var(--chars));
+  --on: clamp(0, (var(--p) * 1.25 - var(--at)) * 12, 1);
+  color: color-mix(in oklab, var(--alu) calc(var(--on) * 100%), #59616b);
 }
 
-.pen-card__media,
-.pen-card picture,
-.pen-card picture img,
-.pen-card video {
-  --grow: clamp(0, calc((var(--p) - 0.4) / 0.45), 1);
-  --settle: clamp(0, calc((var(--p) - 0.85) / 0.15), 1);
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: translateY(calc(-83.7px + var(--grow) * 85.6px + var(--settle) * 25.4px))
-    scale(calc(0.5 + var(--grow) * 0.4927 - var(--settle) * 0.0971));
-  opacity: calc(1 - var(--settle) * 0.26);
-  will-change: transform, opacity;
+/* ----------------------------------------------------------------- steps */
+
+.steps {
+  background: var(--slate);
+  color: var(--alu);
+}
+.steps__camera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 2rem;
+  padding: calc(var(--header-h) + 1rem) var(--gutter) 2rem;
+}
+.steps__list {
+  margin-top: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 30rem;
+}
+.step {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.75rem;
+  opacity: 0.35;
+  transition: opacity 0.35s;
+}
+.step__number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variation-settings: 'wdth' 75;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.step__title {
+  font-size: 1.5rem;
+  font-weight: 650;
+  font-variation-settings: 'wdth' 90;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.step__body {
+  margin-top: 0.4rem;
+  color: var(--fog-on-dark);
+  max-width: 26rem;
+}
+.scroll-stage[data-index='0'] .step:nth-child(1),
+.scroll-stage[data-index='1'] .step:nth-child(2),
+.scroll-stage[data-index='2'] .step:nth-child(3),
+.scroll-stage[data-index='3'] .step:nth-child(4) {
+  opacity: 1;
+}
+/* The lit step's number takes the ring's colour: it is the one "on". */
+.scroll-stage[data-index='0'] .step:nth-child(1) .step__number,
+.scroll-stage[data-index='1'] .step:nth-child(2) .step__number,
+.scroll-stage[data-index='2'] .step:nth-child(3) .step__number,
+.scroll-stage[data-index='3'] .step:nth-child(4) .step__number {
+  color: var(--light);
+}
+.steps__object {
+  height: min(78svh, 46rem);
 }
 
-@media (max-width: 991px) {
-  .pen-card__frame {
-    height: auto;
-    aspect-ratio: 16 / 9;
+@media (max-width: 899px) {
+  .steps__camera {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 0;
   }
-
-  /* No camera below 992px on the reference, so the clip simply sits there. */
-  .pen-card__media,
-  .pen-card picture,
-  .pen-card picture img,
-  .pen-card video {
-    transform: none;
-    opacity: 1;
+  .steps__list {
+    margin-top: 1.5rem;
+    gap: 1rem;
+  }
+  .step__title {
+    font-size: 1.2rem;
+  }
+  .step__body {
+    font-size: 0.9375rem;
+  }
+  .steps__object {
+    height: 100%;
+    min-height: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pen-card__media,
-  .pen-card picture,
-  .pen-card picture img,
-  .pen-card video {
-    transform: none;
+  .step {
     opacity: 1;
   }
 }
 
-/*
- * Specification columns. Measured on the reference: the three columns span
- * 7%-93% of the viewport with a 20px gutter, each column is a header box and a
- * body box about 8px apart, both at a 10px radius, and each row is about 45px
- * tall ending in a small grey dot rather than a plus.
- */
-.spec-grid {
+/* --------------------------------------------------------------- details */
+
+.details__camera {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  /* vw, not %: the section's own padding made a percentage land at 10%-90%
-     rather than the measured 7%-93%. */
-  width: 86vw;
-  margin: 0 auto;
-}
-
-.spec-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: none;
-}
-
-.spec-card__head,
-.spec-card__body {
-  background: #f4f4f4;
-  border-radius: 10px;
-}
-
-.spec-card__head {
-  padding: 18px 20px;
-}
-
-.spec-card__body {
-  padding: 4px 20px;
-}
-
-.spec-row {
-  display: flex;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 45px;
+  gap: 3rem;
+  padding: calc(var(--header-h) + 1rem) var(--gutter) 2rem;
 }
-
-.spec-row + .spec-row {
-  border-top: 1px solid rgb(0 0 0 / 0.08);
+.details__object {
+  height: min(80svh, 50rem);
+  /* Run the canvas to the screen edge, so close-ups crop there and not at an
+     invisible box inside the page. */
+  margin-left: calc(-1 * var(--gutter));
 }
-
-.spec-row__dot {
-  flex: none;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 0.3);
+.details__text {
+  max-width: 28rem;
 }
-
-/* The frosted middle card applies to both of its boxes. */
-.spec-card[data-frosted] .spec-card__head,
-.spec-card[data-frosted] .spec-card__body {
-  background: rgb(255 255 255 / 0.55);
-  backdrop-filter: blur(12px);
+.details__list {
+  position: relative;
+  margin-top: 2.5rem;
+  min-height: 10rem;
 }
-
-/*
- * Bento card C sits against the right of its column on the reference
- * (27%-50% of the viewport), not against the left edge.
- */
-.detail-bento__stack > .detail-card:nth-child(2) {
-  align-self: flex-end;
+.detail {
+  position: absolute;
+  inset: 0 0 auto;
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
 }
-
-@media (max-width: 991px) {
-  .spec-grid {
-    grid-template-columns: 1fr;
-    width: 100%;
-    gap: 12px;
-  }
-
-  .detail-bento__stack > .detail-card:nth-child(2) {
-    align-self: auto;
-  }
+.details[data-index='0'] .detail:nth-child(1),
+.details[data-index='1'] .detail:nth-child(2),
+.details[data-index='2'] .detail:nth-child(3),
+.details[data-index='3'] .detail:nth-child(4),
+.details[data-index='4'] .detail:nth-child(5) {
+  opacity: 1;
+  transform: none;
 }
-
-/*
- * "Who it's for". Measured on the reference: the label shares the first line of
- * copy; the paragraphs run on with no gap between them, the first indented
- * ~130px and the second ~170px; and the audience list is a separate, narrower
- * column starting at 67% with its descriptions hanging at 73%-97%.
- */
-.audience-intro {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  align-items: start;
+.detail__title {
+  font-size: 1.75rem;
+  font-weight: 650;
+  font-variation-settings: 'wdth' 88;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
-
-.audience-intro__copy > p[data-indent='first'] {
-  text-indent: 10.16vw;
-}
-
-.audience-intro__copy > p[data-indent='rest'] {
-  text-indent: 13.28vw;
-}
-
-.audience-list {
-  display: flex;
-  flex-direction: column;
-  gap: 3.5rem;
-  margin-top: 5rem;
-  /*
-   * Measured against the viewport, so the section's 2.78vw gutter does not
-   * shift them: titles start at 67vw and the column ends at 97vw. As
-   * percentages of the padded parent this ran to 103% and overflowed.
-   */
-  margin-left: calc(67vw - 2.78vw);
-  width: 30vw;
-}
-
-.audience-item__body {
-  /* Hanging indent: the whole description sits under the title, not just its
-     first line. Descriptions run 73vw to 97vw. */
-  margin-left: 6vw;
-  width: 24vw;
+.detail__body {
   margin-top: 0.75rem;
-  font-family: var(--font-ui);
-  font-weight: 500;
-  font-size: 1.02vw;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
-  color: rgb(255 255 255 / 0.9);
+  color: var(--fog);
 }
 
-@media (max-width: 991px) {
-  .audience-intro {
+@media (max-width: 899px) {
+  .details__camera {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .details__text {
+    grid-row: 1;
+  }
+  .details__list {
+    margin-top: 1.25rem;
+    min-height: 9rem;
+  }
+  .detail__title {
+    font-size: 1.35rem;
+  }
+  .details__object {
+    height: 100%;
+  }
+}
+
+/* With no scrolling camera, list every detail. */
+@media (prefers-reduced-motion: reduce) {
+  .details__list {
+    display: flex;
+    flex-direction: column;
     gap: 1.5rem;
   }
-
-  .audience-intro__copy > p[data-indent='first'],
-  .audience-intro__copy > p[data-indent='rest'] {
-    text-indent: 0;
-  }
-
-  .audience-list {
-    margin-left: 0;
-    width: 100%;
-    margin-top: 2.5rem;
-    gap: 2rem;
-  }
-
-  .audience-item__body {
-    margin-left: 0;
-    font-size: 14px;
+  .detail {
+    position: static;
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* ======================================================================
-   Smart-paper carousel
-   ====================================================================== */
+/* ----------------------------------------------------------------- specs */
 
-/*
- * An opaque ground under every slide. The media carried `opacity-80` to darken
- * it, which meant you saw straight through to the slide underneath — that is
- * the ghost notebook behind the notebook, and the leftover ends of the previous
- * title. The darkening is a filter on the image now, so the slide itself stays
- * solid and the incoming one genuinely covers the outgoing one.
- *
- * Colourways sets `background` inline on its own slides, which wins over this.
- */
-.slide {
-  background: #101010;
+.specs {
+  padding: 8rem var(--gutter) 7rem;
+  border-top: 1px solid var(--alu-deep);
 }
-
-.slide .slide-media {
-  filter: brightness(0.8);
+.specs__grid {
+  margin-top: 3.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 2.5rem 2rem;
 }
-
-/* Text above the zooming image, always. */
-.slide-content {
-  position: relative;
-  z-index: 2;
+.spec-group {
+  padding-top: 1rem;
+  border-top: 2px solid var(--ink);
 }
-
-/*
- * The info card is two boxes about 6px apart at a 10px radius, on a dark
- * ground — measured ~28% of the viewport wide, sitting ~30px off the bottom.
- */
-.slide-card {
+.spec-group__title {
+  font-weight: 650;
+  font-size: 1.125rem;
+}
+.spec-group ul {
+  margin-top: 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  width: 28vw;
-  margin-bottom: 0.7vw;
+  gap: 0.35rem;
+  color: var(--fog);
 }
 
-.slide-card__head,
-.slide-card__body {
-  background: rgb(27 27 27 / 0.92);
-  border-radius: 10px;
-  backdrop-filter: blur(10px);
-  padding: 16px 20px;
-}
+/* -------------------------------------------------------------- finishes */
 
-/*
- * Pagination: five long, thin segments spanning 33%-67% of the width under the
- * image, with only a slightly brighter active one. Ours were 32px stubs
- * centred at 50% with a hard white highlight.
- */
-.slide-pager {
-  left: 33vw;
-  right: 33vw;
-  bottom: 2.1vw;
+.finishes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 2rem;
+  min-height: 100svh;
+  padding: 6rem var(--gutter);
+  background: var(--slate);
+  color: var(--alu);
+}
+.finishes__intro {
+  margin-top: 1rem;
+  color: var(--fog-on-dark);
+  max-width: 24rem;
+}
+.finishes__picker {
+  margin-top: 2.5rem;
   display: flex;
-  gap: 3px;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem 0.45rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid #4a515a;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.swatch:hover {
+  border-color: var(--fog-on-dark);
+}
+.swatch[aria-checked='true'] {
+  border-color: var(--alu);
+}
+.swatch__chip {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+}
+.finishes__note {
+  margin-top: 1.25rem;
+  color: var(--fog-on-dark);
+}
+.finishes__object {
+  height: min(70svh, 44rem);
 }
 
-.slide-pager .seg {
-  flex: 1;
-}
-
-@media (max-width: 991px) {
-  .slide-card {
-    width: 100%;
-    margin-bottom: 0;
+@media (max-width: 899px) {
+  .finishes {
+    grid-template-columns: 1fr;
+    padding-block: 5rem 3rem;
   }
-
-  .slide-pager {
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
+  .finishes__object {
+    height: 60svh;
   }
 }
 
-/*
- * The full-viewport transition heading. Held for the first screen, then faded
- * out in place across the second — the reference never scrolls it off the top.
- */
-.transition-heading {
-  opacity: clamp(0, calc((1 - var(--p)) * 3.33), 1);
+/* --------------------------------------------------------------- closing */
+
+.closing {
+  padding: 9rem var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.closing__heading {
+  max-width: 12em;
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: 750;
+  font-variation-settings: 'wdth' 78;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.closing__body {
+  margin: 1.5rem 0 2.25rem;
+  max-width: 30rem;
+  font-size: 1.1875rem;
+  color: var(--fog);
 }
 
-@media (max-width: 991px), (prefers-reduced-motion: reduce) {
-  .transition-heading {
-    opacity: 1;
+/* ---------------------------------------------------------------- footer */
+
+.site-footer {
+  background: var(--slate);
+  color: var(--alu);
+  padding: 5rem var(--gutter) 2rem;
+}
+.site-footer__top {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 2.5rem;
+}
+.site-footer__brand {
+  font-size: 2.5rem;
+  font-weight: 800;
+  font-variation-settings: 'wdth' 75;
+  line-height: 1;
+  text-transform: lowercase;
+}
+.site-footer__tagline {
+  max-width: 30rem;
+  color: var(--fog-on-dark);
+}
+.site-footer__nav h2 {
+  font-weight: 600;
+}
+.site-footer__nav ul {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--fog-on-dark);
+}
+.site-footer a:hover {
+  color: var(--alu);
+}
+.site-footer__bottom {
+  margin-top: 5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #454c55;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9375rem;
+  color: var(--fog-on-dark);
+}
+.site-footer__bottom ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.site-footer__bottom a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 899px) {
+  .site-footer__top {
+    grid-template-columns: 1fr;
   }
 }
 
-/*
- * "Inside the box" heading. Fades in from very pale over the first third,
- * holds, then rises to the top of the screen over the last third — measured on
- * the reference, which never lets it arrive already moving.
- */
-.inside-heading {
-  opacity: clamp(0.12, calc(var(--p) * 3.33), 1);
-  translate: 0 calc(clamp(0, calc((var(--p) - 0.66) * 3), 1) * -32svh);
+/* -------------------------------------------------------------- waitlist */
+
+.waitlist {
+  margin: auto;
+  width: min(30rem, calc(100vw - 2rem));
+  border-radius: 1.25rem;
+  background: var(--alu);
+  color: var(--ink);
+}
+.waitlist::backdrop {
+  background: rgb(26 29 33 / 0.6);
+  backdrop-filter: blur(6px);
+}
+.waitlist__inner {
+  padding: 2.5rem 2rem 1.75rem;
+}
+.waitlist__title {
+  font-size: 2.25rem;
+  font-weight: 750;
+  font-variation-settings: 'wdth' 80;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.waitlist__text {
+  margin-top: 0.85rem;
+  color: var(--fog);
+}
+.waitlist__form {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.waitlist__input {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--alu-deep);
+  background: #f3f4f5;
+  font: inherit;
+}
+.waitlist__input:focus {
+  border-color: var(--slate);
+  outline: none;
+}
+.waitlist__input:focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 2px;
+}
+.waitlist__error {
+  font-size: 0.9375rem;
+  color: #a2392c;
+}
+.waitlist__done {
+  margin-top: 1.75rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #f3f4f5;
+}
+.waitlist__close {
+  display: block;
+  margin: 1.25rem auto 0;
+  color: var(--fog);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
-@media (max-width: 991px), (prefers-reduced-motion: reduce) {
-  .inside-heading {
-    opacity: 1;
-    translate: none;
-  }
+.empty-state {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  color: var(--fog);
 }

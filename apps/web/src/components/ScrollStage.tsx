@@ -3,31 +3,26 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * The sticky-camera primitive the whole page is built from.
+ * The sticky-camera primitive the page is built from.
  *
- * Measured off the reference: every animated section is a tall block, often
- * pulled up by exactly one viewport height so its camera overlaps the section
- * before it, containing a `position: sticky; top: 0; height: 100vh` child. The
- * section's scroll progress drives everything inside. There are no
- * ScrollTrigger pins on the reference at any scroll depth.
+ * A tall block holds a `position: sticky` child the height of the screen. The
+ * child stays put while the block scrolls past, and the block's scroll progress
+ * is written to `--p` (0 to 1) for CSS to animate from. With `steps`, the
+ * current step is also written to `data-index`.
  *
- * Below 992px this does nothing at all. That is not a simplification — the
- * reference ships separate mobile markup with no cameras, no negative margins
- * and no scroll choreography whatsoever, and its hero sequence sits frozen on
- * frame 0. Matching that exactly is the point.
+ * Progress is read once per animation frame from one passive listener, and
+ * only CSS custom properties are written, so scrolling never triggers React.
+ * With reduced motion the stage collapses to normal height in CSS and `--p`
+ * stays at 1, the finished state.
  */
 export default function ScrollStage({
   screens,
-  pullUpVh = 0,
   steps,
   className = '',
   children,
 }: {
-  /** Section height in viewport heights, from the measured spec. */
+  /** Height of the block in screen heights. More screens, slower animation. */
   screens: number;
-  /** Negative top margin in viewport heights, so this camera overlaps the last. */
-  pullUpVh?: number;
-  /** Optional step count; drives `data-index` for stepped sections. */
   steps?: number;
   className?: string;
   children: React.ReactNode;
@@ -38,9 +33,7 @@ export default function ScrollStage({
     const el = ref.current;
     if (!el) return;
 
-    const desktop = window.matchMedia('(min-width: 992px)');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-
     let frame = 0;
 
     const update = () => {
@@ -48,38 +41,30 @@ export default function ScrollStage({
       const rect = el.getBoundingClientRect();
       const travel = rect.height - window.innerHeight;
       const progress = travel <= 0 ? 0 : Math.min(Math.max(-rect.top / travel, 0), 1);
-
       el.style.setProperty('--p', progress.toFixed(4));
 
       if (steps && steps > 1) {
-        const index = Math.min(steps - 1, Math.floor(progress * steps * 0.999));
+        const index = Math.min(steps - 1, Math.floor(progress * steps));
         if (el.dataset.index !== String(index)) el.dataset.index = String(index);
       }
     };
 
     const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(update);
+      if (!frame) frame = requestAnimationFrame(update);
     };
 
     const apply = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
       window.removeEventListener('scroll', onScroll);
-
-      if (!desktop.matches || still.matches) {
-        // Resting state: first step visible, effects at their finished value.
-        el.style.setProperty('--p', still.matches ? '1' : '0');
+      if (still.matches) {
+        el.style.setProperty('--p', '1');
         el.dataset.index = '0';
         return;
       }
-
       window.addEventListener('scroll', onScroll, { passive: true });
       update();
     };
 
     apply();
-    desktop.addEventListener('change', apply);
     still.addEventListener('change', apply);
     window.addEventListener('resize', onScroll, { passive: true });
 
@@ -87,7 +72,6 @@ export default function ScrollStage({
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
-      desktop.removeEventListener('change', apply);
       still.removeEventListener('change', apply);
     };
   }, [steps]);
@@ -96,11 +80,8 @@ export default function ScrollStage({
     <div
       ref={ref}
       data-index="0"
-      className={`scroll-stage relative ${className}`}
-      style={{
-        ['--screens' as string]: screens,
-        ['--pull-up' as string]: pullUpVh,
-      }}
+      className={`scroll-stage ${className}`}
+      style={{ ['--screens' as string]: screens }}
     >
       {children}
     </div>
