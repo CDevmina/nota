@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Loads the homepage's initial content into a Strapi instance.
+ * Loads the page's initial content into a Strapi instance.
  *
  *   STRAPI_URL=https://cms-xxxx.up.railway.app \
  *   STRAPI_SEED_TOKEN=<full-access token> \
- *   node scripts/seed/index.mjs [--media ../../assets/reference] [--dry-run]
+ *   node scripts/seed/index.mjs [--media ./scripts/seed/media] [--dry-run]
  *
  * Idempotent: single types are replaced wholesale, so running it twice leaves
  * the same result. Everything it writes stays fully editable in the admin panel
@@ -80,7 +80,7 @@ async function api(pathname, { method = 'GET', body, query = '' } = {}) {
  * Uploads every file in the media directory once and returns filename → id.
  * Files already in Strapi are reused rather than duplicated, so re-running the
  * seed does not fill the volume with copies — which matters on Railway's
- * 0.5 GB Trial volume.
+ * small volume.
  */
 async function uploadMedia() {
   if (!MEDIA_DIR) {
@@ -142,60 +142,25 @@ async function uploadMedia() {
 
 /* ---------------------------------------------------------------- shaping */
 
-const MULTI_MEDIA_FIELDS = ['frames'];
-
-const MEDIA_FIELDS = [
-  'image',
-  'mobileImage',
-  'video',
-  'mobileVideo',
-  'poster',
-  'brandMark',
-  'ogImage',
-  'logo',
-];
+const MEDIA_FIELDS = ['ogImage'];
 
 /**
- * Swaps every `{ image: 'file.jpg' }` for the uploaded media id.
- *
- * `shared.media.image` is required, so a media component whose image has not
- * been uploaded cannot be written at all — Strapi rejects the whole document
- * with "image must be defined". Such a component is dropped entirely rather
- * than sent half-empty, which lets the seed run before the imagery exists and
- * lets the section render without it.
+ * Swaps every `{ ogImage: 'file.jpg' }` for the uploaded media id. A file that
+ * was never uploaded becomes null, so the seed can run before the imagery
+ * exists and the page simply goes without it.
  */
 function resolveMedia(value, media) {
   if (Array.isArray(value)) return value.map((v) => resolveMedia(v, media));
   if (!value || typeof value !== 'object') return value;
 
   const out = {};
-  let missingRequiredImage = false;
-
   for (const [key, raw] of Object.entries(value)) {
-    // A multiple-media field: an array of filenames becomes an array of ids,
-    // dropping any that were never uploaded rather than sending nulls.
-    if (Array.isArray(raw) && MULTI_MEDIA_FIELDS.includes(key)) {
-      out[key] = raw.map((name) => media.get(name)).filter((id) => id !== undefined);
-      continue;
-    }
-
     if (typeof raw === 'string' && MEDIA_FIELDS.includes(key)) {
-      const id = media.get(raw);
-      if (id === undefined) {
-        if (key === 'image') missingRequiredImage = true;
-        out[key] = null;
-      } else {
-        out[key] = id;
-      }
+      out[key] = media.get(raw) ?? null;
       continue;
     }
-
     out[key] = resolveMedia(raw, media);
   }
-
-  // A shared.media component is identifiable by carrying both image and alt.
-  if (missingRequiredImage && 'alt' in out) return null;
-
   return out;
 }
 

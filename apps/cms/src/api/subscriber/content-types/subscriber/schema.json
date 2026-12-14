@@ -5,7 +5,7 @@
     "singularName": "subscriber",
     "pluralName": "subscribers",
     "displayName": "Subscriber",
-    "description": "Email captures from the order modal. Public role may create only, never read."
+    "description": "Waitlist signups. The Public role may create only, never read."
   },
   "options": {
     "draftAndPublish": false
@@ -19,7 +19,7 @@
     },
     "source": {
       "type": "string",
-      "default": "homepage-order-modal"
+      "default": "waitlist"
     },
     "userAgent": {
       "type": "string"

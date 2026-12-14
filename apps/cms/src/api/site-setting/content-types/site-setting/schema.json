@@ -5,19 +5,18 @@
     "singularName": "site-setting",
     "pluralName": "site-settings",
     "displayName": "Site Settings",
-    "description": "Header, footer and the order modal \u2014 chrome shared by every page."
+    "description": "Header, footer and the waitlist form: the parts every page shares."
   },
   "options": {
     "draftAndPublish": true
   },
   "pluginOptions": {},
   "attributes": {
-    "logo": {
-      "type": "media",
-      "multiple": false,
-      "allowedTypes": [
-        "images"
-      ]
+    "brandName": {
+      "type": "string",
+      "required": true,
+      "default": "Stint",
+      "description": "Product name, shown as the wordmark in the header."
     },
     "headerLinks": {
       "type": "component",
@@ -32,7 +31,8 @@
     "orderModal": {
       "type": "component",
       "repeatable": false,
-      "component": "shared.order-modal"
+      "component": "shared.order-modal",
+      "description": "The waitlist form the header button and the closing section open."
     },
     "footerTagline": {
       "type": "text"
@@ -46,13 +46,6 @@
       "repeatable": true,
       "component": "shared.link"
     },
-    "yearLabel": {
-      "type": "string",
-      "default": "Year"
-    },
-    "year": {
-      "type": "string"
-    },
     "copyright": {
       "type": "string"
     },
@@ -60,10 +53,6 @@
       "type": "component",
       "repeatable": true,
       "component": "shared.credit"
-    },
-    "marqueeText": {
-      "type": "string",
-      "description": "Repeating strip along the very bottom."
     }
   }
 }
