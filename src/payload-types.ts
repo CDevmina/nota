@@ -385,7 +385,7 @@ export interface Homepage {
         anchorId?: string | null;
         heading: string;
         /**
-         * The camera visits these in this order.
+         * Shown in this order, each with its own close-up.
          */
         details: {
           title: string;

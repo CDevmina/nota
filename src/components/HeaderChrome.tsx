@@ -3,12 +3,9 @@
 import { useEffect } from 'react';
 
 /**
- * Two header behaviours, written as classes on <html> so the header itself
- * stays a Server Component and nothing re-renders while scrolling.
- *
- * It hides on scroll down and comes back on scroll up. And it switches between
- * dark and light text by reading the `data-surface` of whatever section is
- * under it, so the links stay readable on both grounds.
+ * Hides the header on scroll down and brings it back on scroll up. It writes a
+ * class on <html>, so the header itself stays a Server Component and nothing
+ * re-renders while scrolling.
  */
 export default function HeaderChrome() {
   useEffect(() => {
@@ -25,15 +22,6 @@ export default function HeaderChrome() {
         root.classList.toggle('header-hidden', y > lastY && y > 160);
         lastY = y;
       }
-
-      // elementsFromPoint, not elementFromPoint: the fixed header would be the
-      // first hit and it carries no `data-surface`. Take the first hit below it.
-      const header = root.querySelector('.site-header');
-      const behind = document
-        .elementsFromPoint(24, 32)
-        .find((node) => !header?.contains(node));
-      const surface = behind?.closest<HTMLElement>('[data-surface]')?.dataset.surface;
-      root.classList.toggle('header-on-dark', surface === 'dark');
     };
 
     const onScroll = () => {
@@ -48,7 +36,7 @@ export default function HeaderChrome() {
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
-      root.classList.remove('header-hidden', 'header-on-dark');
+      root.classList.remove('header-hidden');
     };
   }, []);
 

@@ -4,7 +4,7 @@ import { anchorId, hexColor } from '../fields';
 /**
  * The page's sections. Each block maps to one React component in
  * SectionRenderer, by `blockType`. Poses and focus points are select fields,
- * so an editor can only pick what the 3D renderer knows how to do.
+ * so an editor can only pick something there's a photo for.
  */
 
 export const Hero: Block = {
@@ -94,7 +94,7 @@ export const Details: Block = {
       minRows: 1,
       maxRows: 5,
       required: true,
-      admin: { description: 'The camera visits these in this order.' },
+      admin: { description: 'Shown in this order, each with its own close-up.' },
       fields: [
         { name: 'title', type: 'text', required: true },
         { name: 'body', type: 'textarea', required: true },

@@ -5,10 +5,10 @@ Next.js app as the site, so there is nothing else to deploy.
 
 ## MongoDB Atlas
 
-A project of its own called `stint`, with a free M0 cluster. Keeping it apart
-from other projects means a mistake here can't touch their data.
+The existing `Cluster0`, with a database of its own called `stint`.
 
-- **Database user:** one user with read and write on the `stint` database.
+- **Database user:** `stint-app`, with read and write on the `stint` database
+  only, so a mistake here can't touch the other databases on the cluster.
 - **Network access:** `0.0.0.0/0`. Vercel functions don't have fixed IP
   addresses, so there is no smaller list to allow. The user's password is what
   keeps the database closed.

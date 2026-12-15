@@ -1,16 +1,26 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { FinishesSection } from '@/lib/types';
-import StintCanvas from '../stint/StintCanvas';
+import { finishShot } from '@/lib/shots';
 
-/** Pick a finish and the object recolours in place. */
+/**
+ * Pick a finish and its photo fades in. The section's glow takes the finish's
+ * body colour, so the whole screen shifts with it.
+ */
 export default function Finishes({ section }: { section: FinishesSection }) {
   const [active, setActive] = useState(0);
   const finish = section.finishes[active] ?? null;
 
   return (
-    <section id={section.anchorId ?? undefined} data-surface="dark" className="finishes">
+    <section
+      id={section.anchorId ?? undefined}
+     
+      className="finishes"
+      style={{ ['--tint' as string]: finish?.bodyColor ?? '#3a3e44' } as CSSProperties}
+    >
       <div className="finishes__text">
         <h2 className="section-heading">{section.heading}</h2>
         {section.intro ? <p className="finishes__intro">{section.intro}</p> : null}
@@ -39,12 +49,17 @@ export default function Finishes({ section }: { section: FinishesSection }) {
           </p>
         ) : null}
       </div>
-      <div className="finishes__object">
-        <StintCanvas
-          mode={{ kind: 'finishes' }}
-          finish={finish}
-          label={finish ? `The timer in ${finish.name}` : 'The timer'}
-        />
+      <div className="photo-stack finishes__photos" data-index={active}>
+        {section.finishes.map((f, i) => (
+          <Image
+            key={f.id ?? i}
+            src={finishShot(f)}
+            alt={`Stint in ${f.name}`}
+            fill
+            sizes="(max-width: 899px) 100vw, 60vw"
+            className="photo-stack__item"
+          />
+        ))}
       </div>
     </section>
   );

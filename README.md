@@ -6,15 +6,18 @@ the ring counts them down. There's no app.
 
 Stint is a concept. The page is real, though. Every word on it is edited in
 Payload CMS at `/admin`, and saving a change updates the live page without a
-redeploy. The product itself is drawn in 3D in the browser with three.js, built
-from code rather than a model file, so its colours come straight from the CMS
-too.
+redeploy.
+
+The product shots are studio renders I made in Blender. The page shows them as
+ordinary images and one scroll-driven image sequence, so nothing is drawn in 3D
+in the browser.
 
 ```
 src/app/(frontend)   the page, Next.js 16 App Router
 src/app/(payload)    the admin panel and Payload's API
 src/payload          content schema, starting content, cache hook
-src/components       sections, and stint/ for the 3D object
+src/components       sections and the hero's frame sequence
+public/shots         the product photos and the 40 hero frames
 docs/                content model and hosting
 ```
 
@@ -23,25 +26,26 @@ so it's one deploy and one database.
 
 ## What happens as you scroll
 
-- **Hero.** Scrolling turns the dial from 0 to 25, one click per minute, and
-  the big number behind it counts along. The ring fills as it turns.
+- **Hero.** Scrolling plays a 40-frame sequence of the dial turning from 0 to
+  25 while the ring fills, and the number in the corner counts along.
 - **Statement.** One paragraph fills in letter by letter.
-- **How it works.** Three steps. The object acts out each one: twist, the ring
-  draining, then flipping face down to pause.
-- **Details.** The camera moves in on the dial, the light ring, the base and
-  the port, in whatever order the CMS lists them.
-- **Finishes.** Pick Graphite, Silver or Sage and the object recolours.
+- **How it works.** Three steps, each with its own photo: the dial from above,
+  the ring part-drained, then the timer face down to pause.
+- **Details.** Close-ups of the dial, the light ring, the base and the port, in
+  whatever order the CMS lists them.
+- **Finishes.** Pick Graphite, Silver or Sage and that photo fades in, with the
+  background glow taking the finish's colour.
 - **Waitlist.** A native `<dialog>` with one email field, validated by the same
   zod schema in the browser and on the server.
 
 Each scroll section is a tall block with a screen-height `position: sticky`
 child. One passive scroll listener per section writes progress to a CSS
-variable, and the 3D canvases read the same progress in their own frame loop.
-Nothing is pinned with JavaScript, React never re-renders while you scroll,
-and each canvas stops drawing when it's off screen or when nothing has moved.
+variable, and CSS does the rest. The hero draws its frames to a canvas and
+only redraws when the frame changes. Nothing is pinned with JavaScript and
+React never re-renders while you scroll.
 
-With reduced motion turned on, the sections collapse to normal height and the
-object sits still in each section's final pose.
+With reduced motion turned on, the sections collapse to normal height, the hero
+shows its last frame and every step and detail is listed at once.
 
 ## Run it locally
 
@@ -84,7 +88,6 @@ visit gets the new version. Setup and the two environment variables are in
 
 - Tests for the two things that would break quietly: a save reaching the live
   page, and the waitlist accepting a repeat email.
-- A lighter first load for the 3D. three.js is already loaded after the page
-  renders, but a still image in its place until it arrives would help slow
-  phones.
+- Photos as CMS uploads (on Vercel Blob) instead of files picked by name, so a
+  new finish can bring its own photo without a deploy.
 - Real product photos, if Stint ever gets made.

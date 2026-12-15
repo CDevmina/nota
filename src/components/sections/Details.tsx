@@ -1,29 +1,27 @@
-import type { DetailsSection, Finish } from '@/lib/types';
+import Image from 'next/image';
+import type { DetailsSection } from '@/lib/types';
+import { detailShot } from '@/lib/shots';
 import ScrollStage from '../ScrollStage';
-import StintCanvas from '../stint/StintCanvas';
 
-/**
- * Close-ups. The camera moves to each part in turn; the canvas writes which
- * one it is on to the section's `data-index`, and the matching text shows.
- */
-export default function Details({ section, finish }: { section: DetailsSection; finish: Finish | null }) {
+/** Close-ups. Each part gets its own photo, and the text follows along. */
+export default function Details({ section }: { section: DetailsSection }) {
   const details = section.details;
 
   return (
-    <section
-      id={section.anchorId ?? undefined}
-      data-surface="light"
-      data-index="0"
-      className="details"
-    >
-      <ScrollStage screens={0.8 + details.length * 0.85}>
+    <section id={section.anchorId ?? undefined} className="details">
+      <ScrollStage screens={0.8 + details.length * 0.85} steps={details.length}>
         <div className="camera details__camera">
-          <div className="details__object">
-            <StintCanvas
-              mode={{ kind: 'details', foci: details.map((d) => d.focus) }}
-              finish={finish}
-              label={`Close-ups of ${details.map((d) => d.title.toLowerCase()).join(', ')}`}
-            />
+          <div className="photo-stack details__photos">
+            {details.map((detail, i) => (
+              <Image
+                key={detail.id ?? i}
+                src={detailShot(detail.focus)}
+                alt={detail.title}
+                fill
+                sizes="(max-width: 899px) 100vw, 60vw"
+                className="photo-stack__item"
+              />
+            ))}
           </div>
           <div className="details__text">
             <h2 className="section-heading">{section.heading}</h2>

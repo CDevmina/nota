@@ -11,7 +11,7 @@ export const anchorId: TextField = {
     !value || /^[a-z0-9-]+$/.test(value) || 'Use lowercase letters, numbers and dashes only.',
 };
 
-/** A colour the 3D renderer uses directly, so it has to be exactly #rrggbb. */
+/** A colour used straight in CSS, so it has to be exactly #rrggbb. */
 export const hexColor = (name: string, label: string): Field => ({
   name,
   label,
