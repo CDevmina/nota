@@ -1,14 +1,19 @@
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque } from 'next/font/google';
+import { Fraunces, Hanken_Grotesk } from 'next/font/google';
 import { getContent } from '@/lib/content';
 import './globals.css';
 
-// One family for everything. Its width axis does the work a second typeface
-// would: condensed for the big numerals and headings, normal for reading.
-const bricolage = Bricolage_Grotesque({
-  variable: '--font-brico',
+// A light, high-contrast serif for anything said out loud, and a plain
+// grotesque for everything you read or click.
+const fraunces = Fraunces({
+  variable: '--font-serif',
   subsets: ['latin'],
-  axes: ['opsz', 'wdth'],
+  axes: ['opsz'],
+  display: 'swap',
+});
+const hanken = Hanken_Grotesk({
+  variable: '--font-sans',
+  subsets: ['latin'],
   display: 'swap',
 });
 
@@ -39,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={bricolage.variable}
+      className={`${fraunces.variable} ${hanken.variable}`}
     >
       <body>{children}</body>
     </html>

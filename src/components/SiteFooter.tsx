@@ -4,7 +4,7 @@ export default function SiteFooter({ settings }: { settings: SiteSettings | null
   if (!settings) return null;
 
   return (
-    <footer className="site-footer" data-surface="dark">
+    <footer className="site-footer">
       <div className="site-footer__top">
         <p className="site-footer__brand">{settings.brandName}</p>
         {settings.footerTagline ? (

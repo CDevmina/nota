@@ -42,7 +42,7 @@ export default function MobileMenu({ settings }: { settings: SiteSettings }) {
             ))}
           </nav>
           <div onClick={() => setOpen(false)}>
-            <WaitlistButton label={settings.ctaLabel} className="button--light" />
+            <WaitlistButton label={settings.ctaLabel} />
           </div>
         </div>
       ) : null}

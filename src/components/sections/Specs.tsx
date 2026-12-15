@@ -2,7 +2,7 @@ import type { SpecsSection } from '@/lib/types';
 
 export default function Specs({ section }: { section: SpecsSection }) {
   return (
-    <section id={section.anchorId ?? undefined} data-surface="light" className="specs">
+    <section id={section.anchorId ?? undefined} className="specs">
       <h2 className="section-heading">{section.heading}</h2>
       <div className="specs__grid">
         {section.groups.map((group, g) => (

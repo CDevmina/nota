@@ -20,13 +20,6 @@ Blocks are what let an editor reorder the page. `SectionRenderer` turns each
 one into its React component by `blockType`, so a new kind of section means
 one block config, one React file and one line in the renderer.
 
-Two things cross sections, on purpose:
-
-- The 3D object across the page wears the first finish listed under Finishes.
-  Drag a different finish to the top and the whole page changes colour.
-- How it works turns the dial to the same minutes as the Hero, so the two never
-  disagree.
-
 Every section has an optional `anchorId`, which becomes the section's `id`. The
 header links point at these (`#specs` and so on), so renaming or moving a
 section doesn't break the nav.
@@ -37,14 +30,14 @@ section doesn't break the nav.
 |---|---|---|
 | `hero` | `heading`, `intro`, `dialMinutes`, `dialUnit`, `scrollHint` | A line break in the heading is kept. `dialMinutes` (1 to 90) is how far the dial turns as you scroll. |
 | `statement` | `text` | One paragraph, filled in letter by letter. Capped at 260 characters so it fits a screen. |
-| `steps` | `heading`, `steps[]` | Each step has a title, body and a `pose`: twist, run or flip. Up to 4. |
-| `details` | `heading`, `details[]` | Each has a title, body and a `focus`: dial, ring, base or port. The camera visits them in list order. |
+| `steps` | `heading`, `steps[]` | Each step has a title, body and a `pose`: twist, run or flip, which picks its photo. Up to 4. |
+| `details` | `heading`, `details[]` | Each has a title, body and a `focus`: dial, ring, base or port. Each focus has its own close-up photo, shown in list order. |
 | `specs` | `heading`, `groups[]` | Groups of plain text lines. |
-| `finishes` | `heading`, `intro`, `finishes[]` | Name, note and three colours. Colours only accept `#rrggbb`, because the 3D renderer uses them directly. |
+| `finishes` | `heading`, `intro`, `finishes[]` | Name, note and three colours. The body and dial colours draw the swatch and the body colour tints the background. Colours only accept `#rrggbb`. Graphite, Silver and Sage have photos; a finish with any other name shows the Graphite photo. |
 | `closing` | `heading`, `body`, `buttonLabel` | The button opens the waitlist. |
 
 Poses and focus points are select fields rather than free text, so the editor
-picks from what the renderer can actually do.
+can only pick something there's a photo for.
 
 ## Header, footer and waitlist (global `site-settings`)
 
