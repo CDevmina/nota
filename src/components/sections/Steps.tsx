@@ -1,11 +1,12 @@
-import Image from 'next/image';
 import type { StepsSection } from '@/lib/types';
-import { stepShot } from '@/lib/shots';
+import { stepClip } from '@/lib/shots';
 import ScrollStage from '../ScrollStage';
+import ScrubClip from '../ScrubClip';
 
 /**
  * How it works. The steps really are a sequence, so they carry numbers. The
- * one on screen is full strength and its photo fades in beside it.
+ * one on screen is full strength, and beside it a short clip of that step
+ * plays as you scroll.
  */
 export default function Steps({ section }: { section: StepsSection }) {
   const steps = section.steps;
@@ -29,16 +30,10 @@ export default function Steps({ section }: { section: StepsSection }) {
             </ol>
           </div>
           <div className="photo-stack steps__photos">
-            {steps.map((step, i) => (
-              <Image
-                key={step.id ?? i}
-                src={stepShot(step.pose)}
-                alt={step.title}
-                fill
-                sizes="(max-width: 899px) 100vw, 60vw"
-                className="photo-stack__item"
-              />
-            ))}
+            <ScrubClip
+              clips={steps.map((step) => stepClip(step.pose))}
+              label={steps.map((step, i) => `${i + 1}. ${step.title}`).join(' ')}
+            />
           </div>
         </div>
       </ScrollStage>

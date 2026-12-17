@@ -17,7 +17,6 @@ export default function Finishes({ section }: { section: FinishesSection }) {
   return (
     <section
       id={section.anchorId ?? undefined}
-     
       className="finishes"
       style={{ ['--tint' as string]: finish?.bodyColor ?? '#3a3e44' } as CSSProperties}
     >
@@ -57,6 +56,7 @@ export default function Finishes({ section }: { section: FinishesSection }) {
             alt={`Stint in ${f.name}`}
             fill
             sizes="(max-width: 899px) 100vw, 60vw"
+            quality={90}
             className="photo-stack__item"
           />
         ))}

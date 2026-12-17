@@ -1,23 +1,28 @@
 import type { Finish, Focus, Pose } from './types';
 
 /**
- * Where the product photos live. They are studio renders made once, offline,
- * and served as plain images from /public/shots, so the page draws nothing in
- * 3D. The CMS picks a photo by the same choices it always offered (a step's
- * pose, a detail's focus, a finish's name), so editors never handle files.
+ * Where the product photos and clips live. They are studio renders made once,
+ * offline, and served as plain WebP files from /public/shots, so the page
+ * draws nothing in 3D. The CMS picks a clip by the same choices it always
+ * offered (a step's pose, a detail's focus, a finish's name), so editors never
+ * handle files.
+ *
+ * A clip is a folder of numbered frames, 00.webp upwards, with a smaller copy
+ * of each in sm/ for phones. Scrolling picks the frame.
  */
 
-export const HERO_FRAMES = 40;
+/** `width` is the full-size frames' width; the sm/ copies are 1080 wide. */
+export type Clip = { path: string; frames: number; width: number };
 
-/** One frame of the hero sequence: the dial turning from 0 to 25 minutes. */
-export function heroFrame(index: number, small: boolean) {
-  const n = String(index).padStart(2, '0');
-  return `/shots/hero/${small ? 'sm/' : ''}${n}.webp`;
+export const heroClip: Clip = { path: '/shots/hero', frames: 40, width: 1920 };
+export const statementClip: Clip = { path: '/shots/statement', frames: 30, width: 1600 };
+export const closingClip: Clip = { path: '/shots/closing', frames: 30, width: 1600 };
+export const stepClip = (pose: Pose): Clip => ({ path: `/shots/step/${pose}`, frames: 20, width: 1600 });
+export const detailClip = (focus: Focus): Clip => ({ path: `/shots/detail/${focus}`, frames: 20, width: 1600 });
+
+export function clipFrame(clip: Clip, index: number, small: boolean) {
+  return `${clip.path}/${small ? 'sm/' : ''}${String(index).padStart(2, '0')}.webp`;
 }
-
-export const stepShot = (pose: Pose) => `/shots/step-${pose}.webp`;
-export const detailShot = (focus: Focus) => `/shots/detail-${focus}.webp`;
-export const closingShot = '/shots/closing.webp';
 
 const FINISH_SHOTS = new Set(['graphite', 'silver', 'sage']);
 
