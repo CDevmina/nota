@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 /*
- * Stint, after hours. The page is the desk at night: black, with the ring's
- * warm light as the only colour. The accent is kept for things that are lit,
+ * Stint, after hours. The page is the desk at night: black, with the dial's
+ * amber ring as the only colour. The accent is kept for things that are lit,
  * so it means "this is the light" wherever it appears. Headlines are a light
  * serif set large; everything you read or press is a plain grotesque.
  */
@@ -134,6 +134,56 @@ body {
   gap: 0.75rem;
 }
 
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.2rem;
+  font-size: 0.9375rem;
+  color: var(--ash);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.sound-toggle:hover,
+.sound-toggle[aria-pressed='true'] {
+  color: var(--bone);
+}
+.sound-toggle__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.8rem;
+}
+.sound-toggle__bars span {
+  width: 2px;
+  height: 30%;
+  background: currentColor;
+  border-radius: 1px;
+}
+.sound-toggle[aria-pressed='true'] .sound-toggle__bars span {
+  animation: bar 0.9s ease-in-out infinite alternate;
+}
+.sound-toggle[aria-pressed='true'] .sound-toggle__bars span:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.sound-toggle[aria-pressed='true'] .sound-toggle__bars span:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes bar {
+  from {
+    height: 25%;
+  }
+  to {
+    height: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-toggle[aria-pressed='true'] .sound-toggle__bars span {
+    animation: none;
+    height: 70%;
+  }
+}
+
 .mobile-menu {
   display: none;
 }
@@ -245,12 +295,20 @@ body {
 
 .hero__photo {
   position: absolute;
-  inset: 4svh 0 0 14%;
-  mask-image: linear-gradient(90deg, transparent, #000 22%);
+  inset: 0 0 0 34%;
+  opacity: 0.8;
+  mask-image: linear-gradient(90deg, transparent, #000 10%), linear-gradient(0deg, transparent, #000 25%);
+  mask-composite: intersect;
+}
+/* The ear cup is at the left edge of the footage; keep it in frame. */
+.hero__photo .clip__poster,
+.hero__photo .clip__canvas,
+.listen__photo img {
+  object-position: left center;
 }
 /* A scroll clip: a poster image with the canvas drawn over it, both filling
-   their box. Contain keeps the whole timer in view, with black around it that
-   the black page swallows. */
+   their box. Cover fills it with footage; contain keeps the whole frame in
+   view, with black around it that the black page swallows. */
 .clip,
 .clip__poster,
 .clip__canvas {
@@ -442,7 +500,7 @@ body {
 .scroll-stage[data-index='3'] .step:nth-child(4) {
   opacity: 1;
 }
-/* The step on screen takes the ring's colour: it is the one that's "on". */
+/* The step on screen takes the dial's colour: it is the one that's "on". */
 .scroll-stage[data-index='0'] .step:nth-child(1) .step__number,
 .scroll-stage[data-index='1'] .step:nth-child(2) .step__number,
 .scroll-stage[data-index='2'] .step:nth-child(3) .step__number,
@@ -485,95 +543,6 @@ body {
   }
 }
 
-/* --------------------------------------------------------------- details */
-
-.details__camera {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 3rem;
-  padding-right: var(--gutter);
-}
-.details__photos {
-  height: 100svh;
-  mask-image: linear-gradient(90deg, #000 70%, transparent);
-}
-.details__text {
-  max-width: 28rem;
-  padding-top: var(--header-h);
-}
-.details__list {
-  position: relative;
-  margin-top: 2.5rem;
-  min-height: 10rem;
-}
-.detail {
-  position: absolute;
-  inset: 0 0 auto;
-  opacity: 0;
-  transform: translateY(0.75rem);
-  transition:
-    opacity 0.4s,
-    transform 0.4s;
-}
-.scroll-stage[data-index='0'] .detail:nth-child(1),
-.scroll-stage[data-index='1'] .detail:nth-child(2),
-.scroll-stage[data-index='2'] .detail:nth-child(3),
-.scroll-stage[data-index='3'] .detail:nth-child(4),
-.scroll-stage[data-index='4'] .detail:nth-child(5) {
-  opacity: 1;
-  transform: none;
-}
-.detail__title {
-  font-size: 1.375rem;
-  font-weight: 500;
-  line-height: 1.25;
-}
-.detail__body {
-  margin-top: 0.6rem;
-  color: var(--ash);
-}
-
-@media (max-width: 899px) {
-  .details__camera {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    align-items: start;
-    gap: 0;
-    padding-left: var(--gutter);
-  }
-  .details__text {
-    grid-row: 1;
-  }
-  .details__list {
-    margin-top: 1.25rem;
-    min-height: 9rem;
-  }
-  .detail__title {
-    font-size: 1.15rem;
-  }
-  .details__photos {
-    height: auto;
-    align-self: stretch;
-    margin-inline: calc(-1 * var(--gutter));
-    mask-image: radial-gradient(100% 90% at 50% 50%, #000 55%, transparent 100%);
-  }
-}
-
-/* With no scrolling camera, list every detail. */
-@media (prefers-reduced-motion: reduce) {
-  .details__list {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  .detail {
-    position: static;
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* ----------------------------------------------------------------- specs */
 
 .specs {
@@ -604,69 +573,104 @@ body {
   color: var(--ash);
 }
 
-/* -------------------------------------------------------------- finishes */
+/* ---------------------------------------------------------------- listen */
 
-.finishes {
-  --tint: #3a3e44;
+.listen {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
   gap: 2rem;
   min-height: 100svh;
   padding-left: var(--gutter);
-  background: radial-gradient(60% 70% at 70% 55%, color-mix(in oklab, var(--tint) 28%, transparent), transparent);
-  transition: background 0.6s;
 }
-.finishes__intro {
+.listen__intro {
   margin-top: 1rem;
   color: var(--ash);
   max-width: 24rem;
 }
-.finishes__picker {
+.listen__modes {
   margin-top: 2.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-.swatch {
   display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.45rem 1rem 0.45rem 0.45rem;
-  border-radius: 999px;
+  padding: 0.25rem;
   border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.mode {
+  padding: 0.55rem 1.25rem;
+  border-radius: 999px;
   font-weight: 500;
+  color: var(--ash);
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition:
+    color 0.15s,
+    background 0.2s;
 }
-.swatch:hover {
-  border-color: var(--ash);
+.mode:hover {
+  color: var(--bone);
 }
-.swatch[aria-checked='true'] {
-  border-color: var(--bone);
+.mode[aria-checked='true'] {
+  color: var(--black);
+  background: var(--bone);
 }
-.swatch__chip {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
-}
-.finishes__note {
+.listen__note {
   margin-top: 1.25rem;
+  min-height: 3em;
+  max-width: 24rem;
   color: var(--ash);
 }
-.finishes__photos {
+.listen__photo {
+  position: relative;
   height: min(100svh, 62rem);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%);
+}
+.listen__photo img {
+  object-fit: cover;
+  transition:
+    filter 0.6s,
+    transform 1.2s;
+}
+/* Quiet is the dark, close version of the picture; open lets the room back in. */
+.listen[data-level='quiet'] .listen__photo img {
+  filter: brightness(0.7) contrast(1.1);
+  transform: scale(1.06);
+  transform-origin: left center;
+}
+.listen[data-level='aware'] .listen__photo img {
+  filter: brightness(0.85);
+  transform: scale(1.03);
+  transform-origin: left center;
+}
+.listen[data-level='open'] .listen__photo img {
+  filter: none;
+  transform: none;
+}
+.listen__readout {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 2.5rem;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.listen__readout span {
+  margin-left: 0.4rem;
+  font-family: inherit;
+  font-size: 0.3em;
+  color: var(--ash);
 }
 
 @media (max-width: 899px) {
-  .finishes {
+  .listen {
     grid-template-columns: 1fr;
     padding: 6rem var(--gutter) 2rem;
   }
-  .finishes__photos {
+  .listen__photo {
     height: 55svh;
     margin-inline: calc(-1 * var(--gutter));
+    mask-image: linear-gradient(180deg, transparent, #000 15%);
   }
 }
 
@@ -684,6 +688,7 @@ body {
 .closing__photo {
   position: absolute;
   inset: 0;
+  opacity: 0.45;
   mask-image: radial-gradient(60% 70% at 50% 50%, #000 60%, transparent 100%);
 }
 .closing__text {

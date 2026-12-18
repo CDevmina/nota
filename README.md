@@ -1,23 +1,25 @@
 # Stint
 
-A product page for Stint, a desk timer I designed: a palm-sized aluminium puck
-with one dial and a ring of 60 lights. You twist it to the minutes you want and
-the ring counts them down. There's no app.
+A product page for Stint, a pair of noise-cancelling headphones built around
+one idea: put them on and the room goes quiet. One dial on the right cup sets
+how much of the room gets in, and that's the only control.
 
 Stint is a concept. The page is real, though. Every word on it is edited in
 Payload CMS at `/admin`, and saving a change updates the live page without a
 redeploy.
 
-The product shots are studio renders I made in Blender. The page shows them as
-ordinary images and one scroll-driven image sequence, so nothing is drawn in 3D
-in the browser.
+The footage is stock video from Pexels, cut into frames that scrub as you
+scroll (sources in [CREDITS.md](CREDITS.md)). The sound is made in the browser
+with Web Audio, so there are no audio files, and it stays off until you press
+the sound button in the header.
 
 ```
 src/app/(frontend)   the page, Next.js 16 App Router
 src/app/(payload)    the admin panel and Payload's API
 src/payload          content schema, starting content, cache hook
-src/components       sections and the hero's frame sequence
-public/shots         the product photos and the 40 hero frames
+src/components       sections, the frame player and the sound button
+src/lib/sound.ts     the café, the quiet and the clicks
+public/shots         frames cut from the clips by scripts/media.sh
 docs/                content model and hosting
 ```
 
@@ -26,15 +28,13 @@ so it's one deploy and one database.
 
 ## What happens as you scroll
 
-- **Hero.** Scrolling plays a 40-frame sequence of the dial turning from 0 to
-  25 while the ring fills, and the number in the corner counts along.
+- **Hero.** The clip plays as you scroll and the number counts up to 35 dB of
+  noise gone. With sound on, a café fades out under it until it's quiet.
 - **Statement.** One paragraph fills in letter by letter.
-- **How it works.** Three steps, each with its own photo: the dial from above,
-  the ring part-drained, then the timer face down to pause.
-- **Details.** Close-ups of the dial, the light ring, the base and the port, in
-  whatever order the CMS lists them.
-- **Finishes.** Pick Graphite, Silver or Sage and that photo fades in, with the
-  background glow taking the finish's colour.
+- **How it works.** Three steps, each with its own clip: putting them on,
+  closing the room off, and staying there.
+- **Listen.** Quiet, Aware or Open. The picture and the dB readout change, and
+  with sound on you hear what each one lets through.
 - **Waitlist.** A native `<dialog>` with one email field, validated by the same
   zod schema in the browser and on the server.
 
@@ -45,7 +45,7 @@ only redraws when the frame changes. Nothing is pinned with JavaScript and
 React never re-renders while you scroll.
 
 With reduced motion turned on, the sections collapse to normal height, the hero
-shows its last frame and every step and detail is listed at once.
+shows its last frame and every step is listed at once.
 
 ## Run it locally
 
@@ -69,9 +69,16 @@ anything.
 After changing the schema in `src/payload/`, run `npm run generate:types` and
 `npm run generate:importmap`.
 
+## Footage
+
+`src/lib/media.json` lists each clip, where it starts and how many frames to
+cut. `scripts/media.sh` downloads them and writes the WebP frames with ffmpeg
+and cwebp. A GitHub Action runs it whenever that file changes and commits the
+frames, so you don't need ffmpeg locally.
+
 ## Content model
 
-One global for the page, whose `sections` field is a list of seven block
+One global for the page, whose `sections` field is a list of six block
 types. An editor can reorder, remove or repeat sections, and each block maps
 to a React component in `SectionRenderer`. A second global holds the header,
 footer and waitlist copy, and a `subscribers` collection stores signups.
@@ -88,6 +95,6 @@ visit gets the new version. Setup and the two environment variables are in
 
 - Tests for the two things that would break quietly: a save reaching the live
   page, and the waitlist accepting a repeat email.
-- Photos as CMS uploads (on Vercel Blob) instead of files picked by name, so a
-  new finish can bring its own photo without a deploy.
-- Real product photos, if Stint ever gets made.
+- Clips as CMS uploads (on Vercel Blob) instead of files picked by name, so a
+  new step can bring its own footage without a deploy.
+- Real product shots, if Stint ever gets made.

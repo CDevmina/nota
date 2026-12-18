@@ -1,37 +1,30 @@
-import type { Finish, Focus, Pose } from './types';
+import media from './media.json';
+import type { Pose } from './types';
 
 /**
- * Where the product photos and clips live. They are studio renders made once,
- * offline, and served as plain WebP files from /public/shots, so the page
- * draws nothing in 3D. The CMS picks a clip by the same choices it always
- * offered (a step's pose, a detail's focus, a finish's name), so editors never
- * handle files.
- *
- * A clip is a folder of numbered frames, 00.webp upwards, with a smaller copy
- * of each in sm/ for phones. Scrolling picks the frame.
+ * Where the pictures live. Every clip is cut from free stock footage listed in
+ * media.json: scripts/media.sh turns each one into numbered WebP frames under
+ * /public/shots, with a 1080-wide copy of each in sm/ for phones, and the page
+ * picks the frame by how far you've scrolled. The CMS chooses a clip by a
+ * step's pose, so editors never handle files.
  */
 
 /** `width` is the full-size frames' width; the sm/ copies are 1080 wide. */
 export type Clip = { path: string; frames: number; width: number };
 
-export const heroClip: Clip = { path: '/shots/hero', frames: 40, width: 1920 };
-export const statementClip: Clip = { path: '/shots/statement', frames: 30, width: 1600 };
-export const closingClip: Clip = { path: '/shots/closing', frames: 30, width: 1600 };
-export const stepClip = (pose: Pose): Clip => ({ path: `/shots/step/${pose}`, frames: 20, width: 1600 });
-export const detailClip = (focus: Focus): Clip => ({ path: `/shots/detail/${focus}`, frames: 20, width: 1600 });
+function clip(name: string): Clip {
+  const entry = media.clips.find((c) => c.name === name);
+  if (!entry) throw new Error(`No clip called "${name}" in media.json`);
+  return { path: `/shots/${name}`, frames: entry.frames, width: entry.width };
+}
+
+export const heroClip = clip('hero');
+export const statementClip = clip('statement');
+export const closingClip = clip('closing');
+export const stepClip = (pose: Pose) => clip(`step/${pose}`);
+
+export const listenShot = '/shots/listen.webp';
 
 export function clipFrame(clip: Clip, index: number, small: boolean) {
   return `${clip.path}/${small ? 'sm/' : ''}${String(index).padStart(2, '0')}.webp`;
-}
-
-const FINISH_SHOTS = new Set(['graphite', 'silver', 'sage']);
-
-/**
- * A finish shows its own photo when one exists for its name. A finish an
- * editor adds later without a photo falls back to Graphite instead of a
- * broken image.
- */
-export function finishShot(finish: Finish) {
-  const slug = finish.name.trim().toLowerCase();
-  return `/shots/finish-${FINISH_SHOTS.has(slug) ? slug : 'graphite'}.webp`;
 }

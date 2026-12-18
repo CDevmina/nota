@@ -2,11 +2,12 @@ import type { HeroSection } from '@/lib/types';
 import ScrollStage from '../ScrollStage';
 import ScrubClip from '../ScrubClip';
 import { heroClip } from '@/lib/shots';
+import QuietOnScroll from '../QuietOnScroll';
 
 /**
  * The opening screen. The headline's two lines sit at opposite corners with
- * the product between them, and scrolling turns the dial from 0 to
- * `dialMinutes` while the ring fills.
+ * the footage between them. Scrolling plays the clip and counts up to
+ * `countTo`, and with sound on the room fades out at the same pace.
  */
 export default function Hero({ section }: { section: HeroSection }) {
   const [first, ...rest] = section.heading.split('\n');
@@ -18,11 +19,10 @@ export default function Hero({ section }: { section: HeroSection }) {
           <div className="hero__photo">
             <ScrubClip
               clips={[heroClip]}
-              fit="contain"
               hold={0.2}
               priority
-              count={{ to: section.dialMinutes }}
-              label={`The Stint timer in graphite. Its dial turns to ${section.dialMinutes} ${section.dialUnit} and the ring of light fills.`}
+              count={{ to: section.countTo }}
+              label="A man in a dark room puts on over-ear headphones and settles into his work."
             />
           </div>
           <h1 className="hero__heading">
@@ -30,11 +30,12 @@ export default function Hero({ section }: { section: HeroSection }) {
             {rest.length ? <span className="hero__line hero__line--bottom">{rest.join(' ')}</span> : null}
           </h1>
           <p className="hero__count" aria-hidden="true">
-            <span data-dial-count>00</span>
-            <span className="hero__unit">{section.dialUnit}</span>
+            <span data-count>00</span>
+            <span className="hero__unit">{section.countUnit}</span>
           </p>
           <p className="hero__intro">{section.intro}</p>
           {section.scrollHint ? <p className="hero__hint">{section.scrollHint}</p> : null}
+          <QuietOnScroll />
         </div>
       </ScrollStage>
     </section>

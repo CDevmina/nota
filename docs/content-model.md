@@ -9,12 +9,12 @@ The schema is TypeScript in `src/payload/`. Payload generates
 derives every type the components use from that file, so a schema change that
 breaks a component is a type error rather than a blank section.
 
-## Page (global `homepage`)
+## Page (global `page`)
 
 | Field | Type |
 |---|---|
 | `seo` | group: page title, description, share image path, hide from search |
-| `sections` | blocks: the seven section types below |
+| `sections` | blocks: the six section types below |
 
 Blocks are what let an editor reorder the page. `SectionRenderer` turns each
 one into its React component by `blockType`, so a new kind of section means
@@ -28,18 +28,21 @@ section doesn't break the nav.
 
 | Block | Fields | Notes |
 |---|---|---|
-| `hero` | `heading`, `intro`, `dialMinutes`, `dialUnit`, `scrollHint` | A line break in the heading is kept. `dialMinutes` (1 to 90) is how far the dial turns as you scroll. |
+| `hero` | `heading`, `intro`, `countTo`, `countUnit`, `scrollHint` | A line break in the heading is kept. `countTo` (1 to 99) is the number the corner counts up to as you scroll. |
 | `statement` | `text` | One paragraph, filled in letter by letter. Capped at 260 characters so it fits a screen. |
-| `steps` | `heading`, `steps[]` | Each step has a title, body and a `pose`: twist, run or flip, which picks its photo. Up to 4. |
-| `details` | `heading`, `details[]` | Each has a title, body and a `focus`: dial, ring, base or port. Each focus has its own close-up photo, shown in list order. |
+| `steps` | `heading`, `steps[]` | Each step has a title, body and a `pose`: put-on, close-off or stay, which picks its clip. Up to 4. |
 | `specs` | `heading`, `groups[]` | Groups of plain text lines. |
-| `finishes` | `heading`, `intro`, `finishes[]` | Name, note and three colours. The body and dial colours draw the swatch and the body colour tints the background. Colours only accept `#rrggbb`. Graphite, Silver and Sage have photos; a finish with any other name shows the Graphite photo. |
+| `listen` | `heading`, `intro`, `modes[]` | Each mode has a name, a note and a `level`: quiet, aware or open, which sets the readout and the sound. |
 | `closing` | `heading`, `body`, `buttonLabel` | The button opens the waitlist. |
 
-Poses and focus points are select fields rather than free text, so the editor
-can only pick something there's a photo for.
+Poses and levels are select fields rather than free text, so the editor can
+only pick something there's a clip or a sound for.
 
-## Header, footer and waitlist (global `site-settings`)
+The page used to live in a global called `homepage` (the desk timer). That
+document is still in the database, untouched, so going back is a revert of the
+code rather than a restore of content.
+
+## Header, footer and waitlist (global `site`)
 
 `brandName` (the wordmark), `headerLinks`, `ctaLabel` (the header button), a
 `waitlist` group with all of the dialog's copy including its error messages,

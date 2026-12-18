@@ -6,7 +6,7 @@ import { statementClip } from '@/lib/shots';
 
 /**
  * One paragraph that fills in, letter by letter, as it scrolls past, over a
- * dim close-up of the ring going out.
+ * dim shot of someone working late.
  */
 export default function Statement({ section }: { section: StatementSection }) {
   return (

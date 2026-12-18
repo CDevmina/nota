@@ -1,0 +1,43 @@
+name: Media
+
+# Turns the stock clips in src/lib/media.json into frames under public/shots
+# and commits them to the branch. Change the list and push to re-cut them.
+on:
+  push:
+    branches: [headphones]
+    paths:
+      - src/lib/media.json
+      - scripts/media.sh
+      - .github/workflows/media.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: media-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg webp jq
+
+      - name: Cut frames
+        run: bash scripts/media.sh
+
+      - name: Commit
+        run: |
+          git add public/shots public/stint-og.jpg
+          if git diff --cached --quiet; then
+            echo "Frames unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Cut frames from the stock clips"
+          git push

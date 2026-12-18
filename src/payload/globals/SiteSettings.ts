@@ -17,7 +17,7 @@ const navLinks = (name: string) => ({
 });
 
 export const SiteSettings: GlobalConfig = {
-  slug: 'site-settings',
+  slug: 'site',
   label: 'Header, footer and waitlist',
   access: { read: () => true },
   hooks: { afterChange: [revalidateHome] },

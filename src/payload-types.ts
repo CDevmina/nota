@@ -88,12 +88,12 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
-    homepage: Homepage;
-    'site-settings': SiteSetting;
+    page: Page;
+    site: Site;
   };
   globalsSelect: {
-    homepage: HomepageSelect<false> | HomepageSelect<true>;
-    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    page: PageSelect<false> | PageSelect<true>;
+    site: SiteSelect<false> | SiteSelect<true>;
   };
   locale: null;
   widgets: {
@@ -315,9 +315,9 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  * The whole page, top to bottom. Drag sections to reorder them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "homepage".
+ * via the `definition` "page".
  */
-export interface Homepage {
+export interface Page {
   id: string;
   seo: {
     metaTitle: string;
@@ -340,10 +340,10 @@ export interface Homepage {
         heading: string;
         intro: string;
         /**
-         * How far the dial turns while you scroll the hero, 1 to 90.
+         * The number counts up to this while you scroll the hero, 1 to 99.
          */
-        dialMinutes: number;
-        dialUnit: string;
+        countTo: number;
+        countUnit: string;
         scrollHint?: string | null;
         id?: string | null;
         blockName?: string | null;
@@ -371,7 +371,7 @@ export interface Homepage {
         steps: {
           title: string;
           body: string;
-          pose: 'twist' | 'run' | 'flip';
+          pose: 'put-on' | 'close-off' | 'stay';
           id?: string | null;
         }[];
         id?: string | null;
@@ -384,18 +384,22 @@ export interface Homepage {
          */
         anchorId?: string | null;
         heading: string;
+        intro?: string | null;
         /**
-         * Shown in this order, each with its own close-up.
+         * Each one is a button. With sound on, pressing it changes what you hear.
          */
-        details: {
-          title: string;
-          body: string;
-          focus: 'dial' | 'ring' | 'base' | 'port';
+        modes: {
+          name: string;
+          note?: string | null;
+          /**
+           * How much of the room gets through.
+           */
+          level: 'quiet' | 'aware' | 'open';
           id?: string | null;
         }[];
         id?: string | null;
         blockName?: string | null;
-        blockType: 'details';
+        blockType: 'listen';
       }
     | {
         /**
@@ -421,37 +425,6 @@ export interface Homepage {
          */
         anchorId?: string | null;
         heading: string;
-        intro?: string | null;
-        /**
-         * The first one is the colour the object wears across the page.
-         */
-        finishes: {
-          name: string;
-          note?: string | null;
-          /**
-           * As #rrggbb, for example #3a3e44.
-           */
-          bodyColor: string;
-          /**
-           * As #rrggbb, for example #3a3e44.
-           */
-          dialColor: string;
-          /**
-           * As #rrggbb, for example #3a3e44.
-           */
-          ringColor: string;
-          id?: string | null;
-        }[];
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'finishes';
-      }
-    | {
-        /**
-         * Id the header links jump to, without the #. Keep it if you rename the section.
-         */
-        anchorId?: string | null;
-        heading: string;
         body?: string | null;
         /**
          * The button opens the waitlist.
@@ -467,9 +440,9 @@ export interface Homepage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-settings".
+ * via the `definition` "site".
  */
-export interface SiteSetting {
+export interface Site {
   id: string;
   /**
    * Shown as the wordmark in the header and footer.
@@ -526,9 +499,9 @@ export interface SiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "homepage_select".
+ * via the `definition` "page_select".
  */
-export interface HomepageSelect<T extends boolean = true> {
+export interface PageSelect<T extends boolean = true> {
   seo?:
     | T
     | {
@@ -546,8 +519,8 @@ export interface HomepageSelect<T extends boolean = true> {
               anchorId?: T;
               heading?: T;
               intro?: T;
-              dialMinutes?: T;
-              dialUnit?: T;
+              countTo?: T;
+              countUnit?: T;
               scrollHint?: T;
               id?: T;
               blockName?: T;
@@ -576,17 +549,18 @@ export interface HomepageSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        details?:
+        listen?:
           | T
           | {
               anchorId?: T;
               heading?: T;
-              details?:
+              intro?: T;
+              modes?:
                 | T
                 | {
-                    title?: T;
-                    body?: T;
-                    focus?: T;
+                    name?: T;
+                    note?: T;
+                    level?: T;
                     id?: T;
                   };
               id?: T;
@@ -612,25 +586,6 @@ export interface HomepageSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        finishes?:
-          | T
-          | {
-              anchorId?: T;
-              heading?: T;
-              intro?: T;
-              finishes?:
-                | T
-                | {
-                    name?: T;
-                    note?: T;
-                    bodyColor?: T;
-                    dialColor?: T;
-                    ringColor?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
         closing?:
           | T
           | {
@@ -648,9 +603,9 @@ export interface HomepageSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-settings_select".
+ * via the `definition` "site_select".
  */
-export interface SiteSettingsSelect<T extends boolean = true> {
+export interface SiteSelect<T extends boolean = true> {
   brandName?: T;
   headerLinks?:
     | T
