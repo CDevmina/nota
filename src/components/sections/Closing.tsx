@@ -3,7 +3,7 @@ import { closingClip } from '@/lib/shots';
 import ScrubClip from '../ScrubClip';
 import { WaitlistButton } from '../Waitlist';
 
-/** The ring seen from above, lighting up as it arrives, with the last word inside it. */
+/** The last screen: a quiet close-up behind the final word and the waitlist button. */
 export default function Closing({ section }: { section: ClosingSection }) {
   return (
     <section id={section.anchorId ?? undefined} className="closing">

@@ -37,7 +37,7 @@ export default function ScrubClip({
   fit?: 'cover' | 'contain';
   /** Load the first frame straight away, for the clip at the top of the page. */
   priority?: boolean;
-  /** Writes a 0 to `count.to` number into [data-dial-count] as the clip plays. */
+  /** Writes a 0 to `count.to` number into [data-count] as the clip plays. */
   count?: { to: number };
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -53,7 +53,7 @@ export default function ScrubClip({
 
     const small = window.matchMedia('(max-width: 899px)').matches;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const counter = count ? host.querySelector<HTMLElement>('[data-dial-count]') : null;
+    const counter = count ? host.querySelector<HTMLElement>('[data-count]') : null;
     const images = clips.map((clip) => new Array<HTMLImageElement | undefined>(clip.frames));
     let wanted: [number, number] = [0, 0];
     let shown = '';

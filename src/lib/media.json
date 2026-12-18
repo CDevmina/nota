@@ -1,0 +1,83 @@
+{
+  "clips": [
+    {
+      "name": "hero",
+      "pexels": 8103046,
+      "url": "https://videos.pexels.com/video-files/8103046/8103046-uhd_2732_1440_25fps.mp4",
+      "start": 4,
+      "length": 8,
+      "frames": 40,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "statement",
+      "pexels": 35331905,
+      "url": "https://videos.pexels.com/video-files/35331905/14970125_2560_1440_25fps.mp4",
+      "start": 0.5,
+      "length": 6,
+      "frames": 30,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "name": "step/put-on",
+      "pexels": 31664018,
+      "url": "https://videos.pexels.com/video-files/31664018/13490690_1080_1920_25fps.mp4",
+      "start": 0,
+      "length": 4,
+      "frames": 20,
+      "width": 1280,
+      "height": 1600
+    },
+    {
+      "name": "step/close-off",
+      "pexels": 8103053,
+      "url": "https://videos.pexels.com/video-files/8103053/uhd_25fps.mp4",
+      "start": 6,
+      "length": 5,
+      "frames": 20,
+      "width": 1280,
+      "height": 1600
+    },
+    {
+      "name": "step/stay",
+      "pexels": 35331908,
+      "url": "https://videos.pexels.com/video-files/35331908/14970133_2560_1440_25fps.mp4",
+      "start": 1,
+      "length": 5,
+      "frames": 20,
+      "width": 1280,
+      "height": 1600
+    },
+    {
+      "name": "closing",
+      "pexels": 35331900,
+      "url": "https://videos.pexels.com/video-files/35331900/14970190_2560_1440_25fps.mp4",
+      "start": 3,
+      "length": 8,
+      "frames": 30,
+      "width": 1600,
+      "height": 1000
+    }
+  ],
+  "stills": [
+    {
+      "name": "listen",
+      "pexels": 8103046,
+      "url": "https://videos.pexels.com/video-files/8103046/8103046-uhd_2732_1440_25fps.mp4",
+      "at": 22,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "name": "share",
+      "pexels": 8103046,
+      "url": "https://videos.pexels.com/video-files/8103046/8103046-uhd_2732_1440_25fps.mp4",
+      "at": 6,
+      "width": 1200,
+      "height": 630,
+      "out": "public/stint-og.jpg"
+    }
+  ]
+}

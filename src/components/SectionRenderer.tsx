@@ -2,9 +2,8 @@ import type { Section } from '@/lib/types';
 import Hero from './sections/Hero';
 import Statement from './sections/Statement';
 import Steps from './sections/Steps';
-import Details from './sections/Details';
+import Listen from './sections/Listen';
 import Specs from './sections/Specs';
-import Finishes from './sections/Finishes';
 import Closing from './sections/Closing';
 
 /** Turns the CMS's list of sections into the page, in the order the editor set. */
@@ -20,12 +19,10 @@ export default function SectionRenderer({ sections }: { sections: Section[] }) {
             return <Statement key={key} section={section} />;
           case 'steps':
             return <Steps key={key} section={section} />;
-          case 'details':
-            return <Details key={key} section={section} />;
+          case 'listen':
+            return <Listen key={key} section={section} />;
           case 'specs':
             return <Specs key={key} section={section} />;
-          case 'finishes':
-            return <Finishes key={key} section={section} />;
           case 'closing':
             return <Closing key={key} section={section} />;
           default: {

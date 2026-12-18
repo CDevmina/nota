@@ -1,4 +1,4 @@
-import type { Homepage, SiteSetting } from '@/payload-types';
+import type { Page as Homepage, Site as SiteSetting } from '@/payload-types';
 
 /**
  * Names the components use, all derived from the types Payload generates from
@@ -16,11 +16,10 @@ type BlockOf<K extends Section['blockType']> = Extract<Section, { blockType: K }
 export type HeroSection = BlockOf<'hero'>;
 export type StatementSection = BlockOf<'statement'>;
 export type StepsSection = BlockOf<'steps'>;
-export type DetailsSection = BlockOf<'details'>;
+export type ListenSection = BlockOf<'listen'>;
 export type SpecsSection = BlockOf<'specs'>;
-export type FinishesSection = BlockOf<'finishes'>;
 export type ClosingSection = BlockOf<'closing'>;
 
-export type Finish = FinishesSection['finishes'][number];
+export type ListenMode = ListenSection['modes'][number];
+export type Level = ListenMode['level'];
 export type Pose = StepsSection['steps'][number]['pose'];
-export type Focus = DetailsSection['details'][number]['focus'];

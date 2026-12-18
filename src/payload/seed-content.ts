@@ -1,4 +1,4 @@
-import type { Homepage, SiteSetting } from '@/payload-types';
+import type { Page as Homepage, Site as SiteSetting } from '@/payload-types';
 
 /**
  * The page's starting content. The first time the site starts against an
@@ -12,9 +12,8 @@ type HomepageInput = Omit<Homepage, 'id' | 'updatedAt' | 'createdAt'>;
 
 const nav = [
   { label: 'How it works', href: '#how-it-works', isExternal: false },
-  { label: 'Details', href: '#details', isExternal: false },
+  { label: 'Listen', href: '#listen', isExternal: false },
   { label: 'Specs', href: '#specs', isExternal: false },
-  { label: 'Finishes', href: '#finishes', isExternal: false },
 ];
 
 export const siteSettings: SiteSettingsInput = {
@@ -33,21 +32,22 @@ export const siteSettings: SiteSettingsInput = {
     requiredMessage: 'Enter an email address so we can reach you.',
   },
   footerTagline:
-    'Stint is a concept product. The page is real: every word on it is edited in a CMS and goes live the moment it is published.',
+    'Stint is a concept product. The page is real: every word on it is edited in a CMS, and the footage is free stock from Pexels. The sound is made in your browser.',
   footerNavTitle: 'On this page',
   footerLinks: nav,
   copyright: '© 2026 Chamath Devmina',
   credits: [
     { label: 'Designed and built by Chamath Devmina', href: 'https://chamath-devmina.vercel.app' },
+    { label: 'Footage credits', href: 'https://github.com/CDevmina/stint/blob/main/CREDITS.md' },
     { label: 'Source on GitHub', href: 'https://github.com/CDevmina/stint' },
   ],
 };
 
 export const homepage: HomepageInput = {
   seo: {
-    metaTitle: 'Stint: a desk timer you twist',
+    metaTitle: 'Stint: headphones that keep the room out',
     metaDescription:
-      'A palm-sized aluminium timer with one dial and a ring of light. No app, no account. A concept product by Chamath Devmina.',
+      'Over-ear headphones with one dial. Twist it and the room goes quiet until the time is up. A concept product by Chamath Devmina.',
     ogImage: '/stint-og.jpg',
     noindex: false,
   },
@@ -56,143 +56,94 @@ export const homepage: HomepageInput = {
     {
       blockType: 'hero',
       anchorId: 'top',
-      heading: 'Twist it.\nThen get to work.',
+      heading: 'Put them on.\nThe room goes quiet.',
       intro:
-        'Stint is a desk timer with one dial and no app. Turn it to the minutes you want and a ring of light counts them down.',
-      dialMinutes: 25,
-      dialUnit: 'minutes',
-      scrollHint: 'Scroll to set the timer',
+        'Over-ear headphones with one dial. Twist it for a stint of work and the room stays out until the time is up.',
+      countTo: 35,
+      countUnit: 'dB of noise gone',
+      scrollHint: 'Scroll. Turn the sound on if you can.',
     },
-
     {
       blockType: 'statement',
-            text: 'Your phone makes a bad timer. You pick it up to start a 25 minute session and put it down 20 minutes later with nothing done. Stint stays on the desk, so the phone can stay in a drawer.',
+      text: "The café, the open office, the flat upstairs. You can't change the room you work in. You can change how much of it reaches you.",
     },
-
     {
       blockType: 'steps',
       anchorId: 'how-it-works',
       heading: 'How it works',
       steps: [
         {
-          title: 'Turn the dial',
-          body: 'Every click is one minute, up to 90. You can feel the clicks, so you can set it without looking.',
-          pose: 'twist',
+          title: 'Put them on',
+          body: 'Light enough to forget about. The cushions seal around your ears without squeezing.',
+          pose: 'put-on',
         },
         {
-          title: 'Work while the ring drains',
-          body: 'Sixty lights go out one at a time. A glance tells you roughly how long is left, without a number pulling at you.',
-          pose: 'run',
+          title: 'Twist the dial',
+          body: 'Each click on the right cup is five minutes. The room fades out as you turn, and a ring on each cup glows amber so people know.',
+          pose: 'close-off',
         },
         {
-          title: 'Flip it to pause',
-          body: 'Put it face down and the timer stops. Turn it back over and it carries on where it left off.',
-          pose: 'flip',
+          title: 'Stay there',
+          body: "When the time's up the room fades back in over ten seconds. No alarm, no notification.",
+          pose: 'stay',
         },
       ],
     },
-
     {
-      blockType: 'details',
-      anchorId: 'details',
-      heading: 'Made to sit on a desk for years',
-      details: [
+      blockType: 'listen',
+      anchorId: 'listen',
+      heading: 'Choose how much gets in',
+      intro: "Turn the sound on and try each one. It's roughly what you'd hear.",
+      modes: [
+        { name: 'Quiet', note: 'Cancelling at full. The room is gone.', level: 'quiet' },
         {
-          title: 'A steel dial with 90 clicks',
-          body: 'Knurled stainless steel, so it grips even with dry fingers. Turn it back to zero to cancel.',
-          focus: 'dial',
+          name: 'Aware',
+          note: 'The rumble goes, voices come through. For when someone might need you.',
+          level: 'aware',
         },
-        {
-          title: 'Sixty lights, no screen',
-          body: 'Warm white behind frosted glass, so it never glares. Brightness follows the light in the room.',
-          focus: 'ring',
-        },
-        {
-          title: 'A foot that stays put',
-          body: "Soft silicone underneath. It won't slide when you twist the dial, and it hides the sensor that knows when you flip it.",
-          focus: 'base',
-        },
-        {
-          title: 'One port at the back',
-          body: 'USB-C. A full charge lasts about three weeks at four sessions a day.',
-          focus: 'port',
-        },
+        { name: 'Open', note: 'Everything comes through, as if you took them off.', level: 'open' },
       ],
     },
-
     {
       blockType: 'specs',
       anchorId: 'specs',
-      heading: 'Specifications',
+      heading: 'Specs',
       groups: [
         {
-          title: 'Size and weight',
-          items: [{ label: '62 mm across' }, { label: '24 mm tall' }, { label: '118 g' }],
-        },
-        {
-          title: 'Materials',
+          title: 'Sound',
           items: [
-            { label: 'Anodised 6063 aluminium body' },
-            { label: 'Stainless steel dial' },
-            { label: 'Frosted glass light guide' },
-            { label: 'Silicone base' },
+            { label: '40 mm drivers' },
+            { label: 'Noise cancelling, up to 35 dB' },
+            { label: 'Aware mode lets voices through' },
           ],
         },
         {
-          title: 'Timer',
+          title: 'Dial',
           items: [
-            { label: '1 to 90 minutes, one click per minute' },
-            { label: '60-light progress ring' },
-            { label: 'Flip to pause' },
-            { label: 'Optional chime, off by default' },
+            { label: 'Five-minute clicks, up to 90 minutes' },
+            { label: 'Amber ring on each cup while it runs' },
+            { label: 'Press it to pause' },
           ],
         },
         {
-          title: 'Power',
+          title: 'Battery',
           items: [
-            { label: 'USB-C charging' },
-            { label: 'About 3 weeks at 4 sessions a day' },
-            { label: 'No app, no account, no Bluetooth' },
+            { label: '40 hours with cancelling on' },
+            { label: '10 minutes of charge for 5 hours' },
+            { label: 'USB-C' },
           ],
+        },
+        {
+          title: 'Build',
+          items: [{ label: '255 g' }, { label: 'Folds flat' }, { label: 'Cushions you can replace' }],
         },
       ],
     },
-
-    {
-      blockType: 'finishes',
-      anchorId: 'finishes',
-      heading: 'Three finishes',
-      intro: "Bead-blasted and anodised, so fingerprints don't show.",
-      finishes: [
-        {
-          name: 'Graphite',
-          note: 'Dark grey body, black dial',
-          bodyColor: '#3a3e44',
-          dialColor: '#1d1f23',
-          ringColor: '#ffb04a',
-        },
-        {
-          name: 'Silver',
-          note: 'Plain aluminium, steel dial',
-          bodyColor: '#c4c8cc',
-          dialColor: '#8b9096',
-          ringColor: '#ffb04a',
-        },
-        {
-          name: 'Sage',
-          note: 'Muted green with a pale dial',
-          bodyColor: '#7f9184',
-          dialColor: '#d6dad3',
-          ringColor: '#ffcf8a',
-        },
-      ],
-    },
-
     {
       blockType: 'closing',
       anchorId: 'waitlist',
-      heading: 'Stint is a concept for now',
-      body: "If enough people want one, it gets made. Join the waitlist and you'll hear about it first.",
+      heading: 'Quiet, for as long as you need it.',
+      body: "Stint is a concept. Join the list and you'll hear about it once, if it gets made.",
       buttonLabel: 'Join the waitlist',
     },
   ],

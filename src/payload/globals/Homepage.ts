@@ -2,8 +2,12 @@ import type { GlobalConfig } from 'payload';
 import { sectionBlocks } from '../blocks';
 import { revalidateHome } from '../revalidate';
 
+/**
+ * The headphones page lives under its own slug. The timer page it replaced is
+ * still stored under `homepage`, untouched, so going back is a revert away.
+ */
 export const Homepage: GlobalConfig = {
-  slug: 'homepage',
+  slug: 'page',
   label: 'Page',
   admin: {
     description: 'The whole page, top to bottom. Drag sections to reorder them.',
