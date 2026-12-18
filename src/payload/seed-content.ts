@@ -1,4 +1,4 @@
-import type { Page as Homepage, Site as SiteSetting } from '@/payload-types';
+import type { Keyboard as Homepage, KeyboardSite as SiteSetting } from '@/payload-types';
 
 /**
  * The page's starting content. The first time the site starts against an
@@ -11,8 +11,8 @@ type SiteSettingsInput = Omit<SiteSetting, 'id' | 'updatedAt' | 'createdAt'>;
 type HomepageInput = Omit<Homepage, 'id' | 'updatedAt' | 'createdAt'>;
 
 const nav = [
-  { label: 'How it works', href: '#how-it-works', isExternal: false },
-  { label: 'Listen', href: '#listen', isExternal: false },
+  { label: 'Inside', href: '#inside', isExternal: false },
+  { label: 'Try it', href: '#try', isExternal: false },
   { label: 'Specs', href: '#specs', isExternal: false },
 ];
 
@@ -32,7 +32,7 @@ export const siteSettings: SiteSettingsInput = {
     requiredMessage: 'Enter an email address so we can reach you.',
   },
   footerTagline:
-    'Stint is a concept product. The page is real: every word on it is edited in a CMS, and the footage is free stock from Pexels. The sound is made in your browser.',
+    'Stint is a concept product. The page is real: every word on it is edited in a CMS, the footage is free stock from Pexels, and the key sounds are made in your browser.',
   footerNavTitle: 'On this page',
   footerLinks: nav,
   copyright: '© 2026 Chamath Devmina',
@@ -45,105 +45,182 @@ export const siteSettings: SiteSettingsInput = {
 
 export const homepage: HomepageInput = {
   seo: {
-    metaTitle: 'Stint: headphones that keep the room out',
+    metaTitle: 'Stint 75: a keyboard for the long stretch',
     metaDescription:
-      'Over-ear headphones with one dial. Twist it and the room goes quiet until the time is up. A concept product by Chamath Devmina.',
+      'A 75% mechanical keyboard for long days of work. Gasket-mounted, hot-swap, and quiet enough to share a room with. A concept product by Chamath Devmina.',
     ogImage: '/stint-og.jpg',
     noindex: false,
   },
 
   sections: [
     {
-      blockType: 'hero',
+      blockType: 'intro',
       anchorId: 'top',
-      heading: 'Put them on.\nThe room goes quiet.',
+      eyebrow: 'Stint 75 · mechanical keyboard',
+      heading: 'Made for\nthe eighth hour.',
       intro:
-        'Over-ear headphones with one dial. Twist it for a stint of work and the room stays out until the time is up.',
-      countTo: 35,
-      countUnit: 'dB of noise gone',
-      scrollHint: 'Scroll. Turn the sound on if you can.',
+        'A 75% board that sounds the same at six in the evening as it did at nine. Gasket-mounted, hot-swap, and quiet enough to share a room with.',
+      scrollHint: 'Scroll',
     },
     {
       blockType: 'statement',
-      text: "The café, the open office, the flat upstairs. You can't change the room you work in. You can change how much of it reaches you.",
+      text: "Most keyboards are built to be photographed. This one is built for the part of the day nobody films, when your hands are tired, the room's gone quiet and there's still one more thing to finish.",
     },
     {
-      blockType: 'steps',
-      anchorId: 'how-it-works',
-      heading: 'How it works',
-      steps: [
+      blockType: 'layers',
+      anchorId: 'inside',
+      heading: 'Six layers, one sound.',
+      intro:
+        'Take it apart and every layer is there for the same reason: to keep each press soft, even and low.',
+      layers: [
         {
-          title: 'Put them on',
-          body: 'Light enough to forget about. The cushions seal around your ears without squeezing.',
-          pose: 'put-on',
+          name: 'Keycaps',
+          note: "Double-shot PBT. The letters are moulded in, so they don't wear off and the caps don't go shiny.",
+          part: 'keycaps',
         },
         {
-          title: 'Twist the dial',
-          body: 'Each click on the right cup is five minutes. The room fades out as you turn, and a ring on each cup glows amber so people know.',
-          pose: 'close-off',
+          name: 'Switches',
+          note: 'Hot-swap sockets take any 3 or 5 pin switch. Pull one out with the tool in the box, no soldering.',
+          part: 'switches',
         },
         {
-          title: 'Stay there',
-          body: "When the time's up the room fades back in over ten seconds. No alarm, no notification.",
-          pose: 'stay',
+          name: 'Plate',
+          note: 'Polycarbonate. It gives a little under each press, which takes the sharp edge off the sound.',
+          part: 'plate',
+        },
+        {
+          name: 'Gasket',
+          note: 'Poron strips hold the plate away from the case, so nothing rattles against metal.',
+          part: 'foam',
+        },
+        {
+          name: 'Board',
+          note: 'Wired, 2.4 GHz or Bluetooth to three devices, and one key to switch between them.',
+          part: 'pcb',
+        },
+        {
+          name: 'Case',
+          note: "Machined aluminium, 1.9 kg, with foam in every gap. It doesn't slide and it doesn't ring.",
+          part: 'case',
         },
       ],
     },
     {
-      blockType: 'listen',
-      anchorId: 'listen',
-      heading: 'Choose how much gets in',
-      intro: "Turn the sound on and try each one. It's roughly what you'd hear.",
-      modes: [
-        { name: 'Quiet', note: 'Cancelling at full. The room is gone.', level: 'quiet' },
+      blockType: 'typetest',
+      anchorId: 'try',
+      heading: 'Try it with your hands.',
+      intro: 'Click the pad and type the line. Pick a switch, and turn the sound on to hear it.',
+      sample: 'the quick brown fox jumps over the lazy dog before the meeting starts',
+      prompt: 'Click here and start typing',
+      switches: [
+        { name: 'Linear', note: 'Smooth all the way down, with a low thock at the bottom.', feel: 'linear' },
+        { name: 'Tactile', note: 'A small bump halfway, so you know the key went in.', feel: 'tactile' },
+        { name: 'Clicky', note: 'Loud. Your housemates will have opinions.', feel: 'clicky' },
+      ],
+    },
+    {
+      blockType: 'numbers',
+      heading: 'By the numbers',
+      stats: [
         {
-          name: 'Aware',
-          note: 'The rumble goes, voices come through. For when someone might need you.',
-          level: 'aware',
+          value: 75,
+          unit: '%',
+          label: 'Layout',
+          note: 'Function row and arrows kept, number pad gone. 84 keys in all.',
         },
-        { name: 'Open', note: 'Everything comes through, as if you took them off.', level: 'open' },
+        {
+          value: 8000,
+          unit: 'Hz',
+          label: 'Polling, wired',
+          note: 'It tells your computer about every press eight times a millisecond.',
+        },
+        {
+          value: 4000,
+          unit: 'mAh',
+          label: 'Battery',
+          note: 'Around five weeks of work days with the backlight off.',
+        },
+        {
+          value: 1.9,
+          unit: 'kg',
+          label: 'Weight',
+          note: 'Heavy on purpose. It stays where you put it.',
+        },
+      ],
+    },
+    {
+      blockType: 'day',
+      heading: 'Through the day',
+      moments: [
+        {
+          time: '09:12',
+          title: 'First coffee, first emails.',
+          body: 'Keys land light and low. Nobody on the call can hear you typing.',
+          shot: 'hands',
+        },
+        {
+          time: '14:40',
+          title: 'Deep in it.',
+          body: 'Every key feels like the one before it, so after a while you stop noticing the board at all.',
+          shot: 'keys',
+        },
+        {
+          time: '23:05',
+          title: 'One more thing.',
+          body: 'Backlight down to a glow: enough to find the keys, not enough to keep you up.',
+          shot: 'late',
+        },
       ],
     },
     {
       blockType: 'specs',
       anchorId: 'specs',
-      heading: 'Specs',
+      heading: 'Specifications',
       groups: [
         {
-          title: 'Sound',
-          items: [
-            { label: '40 mm drivers' },
-            { label: 'Noise cancelling, up to 35 dB' },
-            { label: 'Aware mode lets voices through' },
+          title: 'Board',
+          rows: [
+            { label: 'Layout', value: '75%, 84 keys' },
+            { label: 'Mount', value: 'Gasket' },
+            { label: 'Plate', value: 'Polycarbonate' },
+            { label: 'Case', value: 'Machined aluminium' },
+            { label: 'Weight', value: '1.9 kg' },
           ],
         },
         {
-          title: 'Dial',
-          items: [
-            { label: 'Five-minute clicks, up to 90 minutes' },
-            { label: 'Amber ring on each cup while it runs' },
-            { label: 'Press it to pause' },
+          title: 'Typing',
+          rows: [
+            { label: 'Switches', value: 'Linear, tactile or clicky' },
+            { label: 'Sockets', value: 'Hot-swap, 3 and 5 pin' },
+            { label: 'Keycaps', value: 'Double-shot PBT' },
+            { label: 'Stabilisers', value: 'Screw-in, lubed' },
           ],
         },
         {
-          title: 'Battery',
-          items: [
-            { label: '40 hours with cancelling on' },
-            { label: '10 minutes of charge for 5 hours' },
-            { label: 'USB-C' },
+          title: 'Connection',
+          rows: [
+            { label: 'Wired', value: 'USB-C, 8,000 Hz' },
+            { label: 'Wireless', value: '2.4 GHz and Bluetooth 5.3' },
+            { label: 'Devices', value: 'Up to 3' },
+            { label: 'Battery', value: '4,000 mAh' },
           ],
         },
         {
-          title: 'Build',
-          items: [{ label: '255 g' }, { label: 'Folds flat' }, { label: 'Cushions you can replace' }],
+          title: 'In the box',
+          rows: [
+            { label: 'Board', value: 'Stint 75' },
+            { label: 'Cable', value: 'Braided USB-C' },
+            { label: 'Receiver', value: '2.4 GHz dongle' },
+            { label: 'Tools', value: 'Switch and keycap puller' },
+          ],
         },
       ],
     },
     {
       blockType: 'closing',
-      anchorId: 'waitlist',
-      heading: 'Quiet, for as long as you need it.',
-      body: "Stint is a concept. Join the list and you'll hear about it once, if it gets made.",
+      ticker: 'Stint 75 · built for the long stint',
+      heading: 'The last keyboard you notice.',
+      body: "Stint is a concept for now. Join the waitlist and you'll hear once if it's ever made.",
       buttonLabel: 'Join the waitlist',
     },
   ],

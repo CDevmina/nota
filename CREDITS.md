@@ -11,19 +11,26 @@ with no logos on purpose.
 
 | Used for | Pexels clip | By |
 |---|---|---|
-| Hero, listen photo | [8103046](https://www.pexels.com/video/8103046/) | Ron Lach |
-| Step: close it off | [8103053](https://www.pexels.com/video/8103053/) | Ron Lach |
-| Step: put them on | [31664018](https://www.pexels.com/video/31664018/) | Ali Pli |
-| Statement | [35331905](https://www.pexels.com/video/35331905/) | Tom Shutkin |
-| Closing | [35331900](https://www.pexels.com/video/35331900/) | Tom Shutkin |
-| Step: stay there | [35331908](https://www.pexels.com/video/35331908/) | see the Pexels page |
+| Opening, share image | [7534237](https://www.pexels.com/video/7534237/) | Mikhail Nilov |
+| Statement | [7534245](https://www.pexels.com/video/7534245/) | Mikhail Nilov |
+| Through the day: morning | [7534246](https://www.pexels.com/video/7534246/) | Mikhail Nilov |
+| Through the day: afternoon | [7534238](https://www.pexels.com/video/7534238/) | Mikhail Nilov |
+| Through the day: night | [7534239](https://www.pexels.com/video/7534239/) | Mikhail Nilov |
+| Numbers | [40192956](https://www.pexels.com/video/40192956/) | abdo alshreef |
+| Closing | [40192957](https://www.pexels.com/video/40192957/) | abdo alshreef |
 
 ## Sound
 
-There are no audio files. The café, the room and the clicks are made in the
-browser with the Web Audio API (`src/lib/sound.ts`): filtered noise for the
-room and voices, two short tones for cups, and a soft chord underneath. It's
-off until you press the sound button.
+There are no audio files. Every key press is made in the browser with the Web
+Audio API (`src/lib/sound.ts`): a short burst of filtered noise for the body of
+the key, a falling tone for it hitting the plate, and a sharp click or a soft
+bump on top for the clicky and tactile switches. It's off until you press the
+sound button.
+
+## Keyboard drawings
+
+The exploded view and the typing test's board are drawn in CSS from one key
+layout (`src/lib/keyboard-layout.ts`). No images.
 
 ## Type
 

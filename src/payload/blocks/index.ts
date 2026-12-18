@@ -3,33 +3,28 @@ import { anchorId } from '../fields';
 
 /**
  * The page's sections. Each block maps to one React component in
- * SectionRenderer, by `blockType`. A step's pose is a select field, so an
- * editor can only pick something there's a clip for.
+ * SectionRenderer, by `blockType`. Anything that picks footage or a drawing
+ * (a moment's shot, a layer's part, a switch's feel) is a select field, so an
+ * editor can only choose something the page knows how to show.
  */
 
-export const Hero: Block = {
-  slug: 'hero',
-  labels: { singular: 'Hero', plural: 'Heroes' },
+export const Intro: Block = {
+  slug: 'intro',
+  labels: { singular: 'Opening', plural: 'Openings' },
   admin: { group: 'Sections' },
   fields: [
     anchorId,
+    { name: 'eyebrow', type: 'text', admin: { description: 'Small line above the heading.' } },
     {
       name: 'heading',
       type: 'textarea',
       required: true,
-      admin: { description: 'A line break here is kept on the page.' },
+      admin: {
+        description:
+          'Two lines, split by a line break. They sit either side of the video and part as it opens up.',
+      },
     },
     { name: 'intro', type: 'textarea', required: true },
-    {
-      name: 'countTo',
-      type: 'number',
-      required: true,
-      defaultValue: 35,
-      min: 1,
-      max: 99,
-      admin: { description: 'The number counts up to this while you scroll the hero, 1 to 99.' },
-    },
-    { name: 'countUnit', type: 'text', required: true, defaultValue: 'dB of noise gone' },
     { name: 'scrollHint', type: 'text' },
   ],
 };
@@ -49,31 +44,147 @@ export const Statement: Block = {
   ],
 };
 
-export const Steps: Block = {
-  slug: 'steps',
-  labels: { singular: 'Steps', plural: 'Steps' },
+export const Layers: Block = {
+  slug: 'layers',
+  labels: { singular: 'Exploded view', plural: 'Exploded views' },
+  admin: { group: 'Sections' },
+  fields: [
+    anchorId,
+    { name: 'heading', type: 'text', required: true },
+    { name: 'intro', type: 'textarea' },
+    {
+      name: 'layers',
+      type: 'array',
+      minRows: 2,
+      maxRows: 6,
+      required: true,
+      admin: { description: 'Top to bottom. The board comes apart in this order as you scroll.' },
+      fields: [
+        { name: 'name', type: 'text', required: true },
+        { name: 'note', type: 'textarea', required: true },
+        {
+          name: 'part',
+          type: 'select',
+          required: true,
+          defaultValue: 'keycaps',
+          admin: { description: 'Which drawing stands for this layer.' },
+          options: [
+            { label: 'Keycaps', value: 'keycaps' },
+            { label: 'Switches', value: 'switches' },
+            { label: 'Plate', value: 'plate' },
+            { label: 'Foam or gasket', value: 'foam' },
+            { label: 'Circuit board', value: 'pcb' },
+            { label: 'Case', value: 'case' },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const TypeTest: Block = {
+  slug: 'typetest',
+  labels: { singular: 'Typing test', plural: 'Typing tests' },
+  admin: { group: 'Sections' },
+  fields: [
+    anchorId,
+    { name: 'heading', type: 'text', required: true },
+    { name: 'intro', type: 'textarea' },
+    {
+      name: 'sample',
+      type: 'textarea',
+      required: true,
+      maxLength: 160,
+      admin: { description: 'The line visitors type. Lowercase reads best.' },
+    },
+    {
+      name: 'prompt',
+      type: 'text',
+      required: true,
+      admin: { description: 'Shown on the pad before anyone starts.' },
+    },
+    {
+      name: 'switches',
+      type: 'array',
+      minRows: 1,
+      maxRows: 3,
+      required: true,
+      admin: {
+        description: 'Each one is a button. With sound on, it changes what each key sounds like.',
+      },
+      fields: [
+        { name: 'name', type: 'text', required: true },
+        { name: 'note', type: 'text' },
+        {
+          name: 'feel',
+          type: 'select',
+          required: true,
+          defaultValue: 'linear',
+          options: [
+            { label: 'Linear: one low thock', value: 'linear' },
+            { label: 'Tactile: a bump, then the bottom', value: 'tactile' },
+            { label: 'Clicky: a sharp click on the way down', value: 'clicky' },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const Numbers: Block = {
+  slug: 'numbers',
+  labels: { singular: 'Numbers', plural: 'Numbers' },
   admin: { group: 'Sections' },
   fields: [
     anchorId,
     { name: 'heading', type: 'text', required: true },
     {
-      name: 'steps',
+      name: 'stats',
+      type: 'array',
+      minRows: 2,
+      maxRows: 5,
+      required: true,
+      admin: { description: 'They slide past sideways as you scroll down, each one counting up.' },
+      fields: [
+        { name: 'value', type: 'number', required: true, min: 0 },
+        {
+          name: 'unit',
+          type: 'text',
+          admin: { description: 'Right after the number, e.g. Hz or %.' },
+        },
+        { name: 'label', type: 'text', required: true },
+        { name: 'note', type: 'textarea' },
+      ],
+    },
+  ],
+};
+
+export const Day: Block = {
+  slug: 'day',
+  labels: { singular: 'Through the day', plural: 'Through the day' },
+  admin: { group: 'Sections' },
+  fields: [
+    anchorId,
+    { name: 'heading', type: 'text', required: true },
+    {
+      name: 'moments',
       type: 'array',
       minRows: 1,
-      maxRows: 4,
+      maxRows: 3,
       required: true,
       fields: [
+        { name: 'time', type: 'text', required: true, admin: { description: 'e.g. 09:12' } },
         { name: 'title', type: 'text', required: true },
         { name: 'body', type: 'textarea', required: true },
         {
-          name: 'pose',
+          name: 'shot',
           type: 'select',
           required: true,
-          defaultValue: 'put-on',
+          defaultValue: 'hands',
           options: [
-            { label: 'Putting them on', value: 'put-on' },
-            { label: 'Close-up, eyes on the work', value: 'close-off' },
-            { label: 'At the desk, late', value: 'stay' },
+            { label: 'Hands, warm light', value: 'hands' },
+            { label: 'Close on the keys', value: 'keys' },
+            { label: 'Late, lit by the screen', value: 'late' },
           ],
         },
       ],
@@ -95,44 +206,12 @@ export const Specs: Block = {
       fields: [
         { name: 'title', type: 'text', required: true },
         {
-          name: 'items',
+          name: 'rows',
           type: 'array',
           required: true,
-          fields: [{ name: 'label', type: 'text', required: true }],
-        },
-      ],
-    },
-  ],
-};
-
-export const Listen: Block = {
-  slug: 'listen',
-  labels: { singular: 'Listening modes', plural: 'Listening modes' },
-  admin: { group: 'Sections' },
-  fields: [
-    anchorId,
-    { name: 'heading', type: 'text', required: true },
-    { name: 'intro', type: 'textarea' },
-    {
-      name: 'modes',
-      type: 'array',
-      minRows: 1,
-      maxRows: 4,
-      required: true,
-      admin: { description: 'Each one is a button. With sound on, pressing it changes what you hear.' },
-      fields: [
-        { name: 'name', type: 'text', required: true },
-        { name: 'note', type: 'text' },
-        {
-          name: 'level',
-          type: 'select',
-          required: true,
-          defaultValue: 'quiet',
-          admin: { description: 'How much of the room gets through.' },
-          options: [
-            { label: 'Quiet: the room is gone', value: 'quiet' },
-            { label: 'Aware: voices come through', value: 'aware' },
-            { label: 'Open: everything comes through', value: 'open' },
+          fields: [
+            { name: 'label', type: 'text', required: true },
+            { name: 'value', type: 'text', required: true },
           ],
         },
       ],
@@ -145,6 +224,11 @@ export const Closing: Block = {
   admin: { group: 'Sections' },
   fields: [
     anchorId,
+    {
+      name: 'ticker',
+      type: 'text',
+      admin: { description: 'Runs across the screen on a loop, above the heading.' },
+    },
     { name: 'heading', type: 'text', required: true },
     { name: 'body', type: 'textarea' },
     {
@@ -156,4 +240,4 @@ export const Closing: Block = {
   ],
 };
 
-export const sectionBlocks = [Hero, Statement, Steps, Listen, Specs, Closing];
+export const sectionBlocks = [Intro, Statement, Layers, TypeTest, Numbers, Day, Specs, Closing];
