@@ -6,7 +6,42 @@ import { getSound } from '@/lib/sound';
 import { heavyKeys, keyForChar, panOf, type Key } from '@/lib/keyboard-layout';
 import type { Feel, TypeTestSection } from '@/lib/types';
 
-type Score = { wpm: number; accuracy: number };
+type Score = { wpm: number | null; accuracy: number };
+type CharState = 'right' | 'wrong' | 'next' | undefined;
+
+/**
+ * Marks the sample word by word rather than letter by letter, so a missed or
+ * extra letter only counts against the word it's in instead of shifting
+ * everything after it out of line. A space moves on to the next word.
+ */
+function grade(sample: string, typed: string) {
+  const words = sample.split(' ');
+  const typedWords = typed.split(' ');
+  const last = typedWords.length - 1;
+  const states: CharState[] = [];
+  let right = 0;
+
+  words.forEach((word, k) => {
+    const attempt = typedWords[k];
+    for (let j = 0; j < word.length; j++) {
+      let state: CharState;
+      if (attempt === undefined) state = undefined;
+      else if (j < attempt.length) state = attempt[j] === word[j] ? 'right' : 'wrong';
+      else if (k < last) state = 'wrong';
+      else if (j === attempt.length) state = 'next';
+      if (state === 'right') right++;
+      states.push(state);
+    }
+    if (k < words.length - 1) {
+      const passed = k < last;
+      if (passed) right++;
+      states.push(passed ? 'right' : k === last && attempt.length >= word.length ? 'next' : undefined);
+    }
+  });
+
+  const done = last === words.length - 1 && typedWords[last].length >= words[last].length;
+  return { states, right, done };
+}
 
 /**
  * The typing test. A real (invisible) input sits over the pad, so a physical
@@ -28,7 +63,7 @@ export default function TypeTest({ section }: { section: TypeTestSection }) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const feel: Feel = switches[choice]?.feel ?? 'linear';
-  const done = typed.length >= sample.length;
+  const { states, done } = grade(sample, typed);
 
   useEffect(() => getSound().subscribe(setSoundOn), []);
   useEffect(() => getSound().setFeel(feel), [feel]);
@@ -64,16 +99,17 @@ export default function TypeTest({ section }: { section: TypeTestSection }) {
   );
 
   const update = (next: string) => {
-    const value = next.slice(0, sample.length);
+    const value = next.slice(0, sample.length + 24);
     if (!started.current && value) started.current = performance.now();
     setTyped(value);
 
     if (value.length) {
       const minutes = (performance.now() - started.current) / 60000;
-      const right = [...value].filter((c, i) => c === sample[i]).length;
+      const { right } = grade(sample, value);
       setScore({
-        wpm: minutes > 0.02 ? Math.round(right / 5 / minutes) : 0,
-        accuracy: Math.round((right / value.length) * 100),
+        // A couple of seconds in, the number swings too much to mean anything.
+        wpm: minutes > 0.04 ? Math.round(right / 5 / minutes) : null,
+        accuracy: Math.min(100, Math.round((right / value.length) * 100)),
       });
     } else {
       started.current = 0;
@@ -127,15 +163,11 @@ export default function TypeTest({ section }: { section: TypeTestSection }) {
 
       <div className="pad" data-focused={focused || undefined} data-done={done || undefined}>
         <p className="pad__line" aria-hidden="true">
-          {[...sample].map((c, i) => {
-            const state =
-              i < typed.length ? (typed[i] === c ? 'right' : 'wrong') : i === typed.length ? 'next' : '';
-            return (
-              <span key={i} className="pad__char" data-state={state || undefined}>
-                {c}
-              </span>
-            );
-          })}
+          {[...sample].map((c, i) => (
+            <span key={i} className="pad__char" data-state={states[i]}>
+              {c}
+            </span>
+          ))}
         </p>
         <input
           ref={inputRef}
@@ -161,6 +193,7 @@ export default function TypeTest({ section }: { section: TypeTestSection }) {
           }}
           onChange={(e) => {
             const value = e.target.value;
+            if (done && value.length > typed.length) return;
             // No key code came with it (a phone's keyboard): light the key by its character.
             if (value.length > typed.length && performance.now() - lastKeydown.current > 60) {
               const key = keyForChar.get(value[value.length - 1].toLowerCase());

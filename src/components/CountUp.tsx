@@ -24,9 +24,12 @@ export default function CountUp({ value, className }: { value: number; className
       ([entry]) => {
         if (!entry.isIntersecting) return;
         seen.disconnect();
-        const start = performance.now();
+        // Timed from the first frame: a frame's timestamp can be earlier than
+        // performance.now() read here, which would make t negative.
+        let start = 0;
         const tick = (now: number) => {
-          const t = Math.min((now - start) / 1400, 1);
+          start ||= now;
+          const t = Math.min(Math.max((now - start) / 1400, 0), 1);
           // Ease out: fast at first, settling onto the number.
           el.textContent = format(value * (1 - Math.pow(1 - t, 4)), decimals);
           if (t < 1) frame = requestAnimationFrame(tick);

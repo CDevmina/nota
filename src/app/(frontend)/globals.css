@@ -692,17 +692,6 @@ body {
   box-shadow: 0 18px 0 -2px #0a0908;
 }
 
-.stack__tag {
-  position: absolute;
-  left: calc(100% + 1.25rem);
-  top: 50%;
-  font-size: 0.8125rem;
-  color: var(--ash);
-  white-space: nowrap;
-  transform: translateY(-50%);
-  opacity: var(--s);
-}
-
 .scroll-stage[data-index='0'] .stack__layer:nth-child(1),
 .scroll-stage[data-index='1'] .stack__layer:nth-child(2),
 .scroll-stage[data-index='2'] .stack__layer:nth-child(3),
@@ -712,15 +701,6 @@ body {
   outline-color: var(--light);
   box-shadow: 0 0 70px rgb(255 176 74 / 0.16);
 }
-.scroll-stage[data-index='0'] .stack__layer:nth-child(1) .stack__tag,
-.scroll-stage[data-index='1'] .stack__layer:nth-child(2) .stack__tag,
-.scroll-stage[data-index='2'] .stack__layer:nth-child(3) .stack__tag,
-.scroll-stage[data-index='3'] .stack__layer:nth-child(4) .stack__tag,
-.scroll-stage[data-index='4'] .stack__layer:nth-child(5) .stack__tag,
-.scroll-stage[data-index='5'] .stack__layer:nth-child(6) .stack__tag {
-  color: var(--light);
-}
-
 @media (max-width: 899px) {
   .layers__camera {
     grid-template-columns: 1fr;
@@ -751,9 +731,6 @@ body {
   .stack__rig {
     --gap: 1.9rem;
     width: 72vw;
-  }
-  .stack__tag {
-    display: none;
   }
 }
 
@@ -1132,7 +1109,7 @@ body {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(0deg, rgb(0 0 0 / 0.9), transparent 55%),
+    linear-gradient(0deg, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.55) 35%, transparent 65%),
     linear-gradient(180deg, rgb(0 0 0 / 0.6), transparent 25%);
 }
 .day__top {
@@ -1184,14 +1161,18 @@ body {
   opacity: 0;
   transform: translateY(1.5rem);
   transition:
-    opacity 0.5s,
-    transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1);
+    opacity 0.2s,
+    transform 0.2s;
 }
+/* The old moment is gone before the new one comes in, so they never overlap. */
 .scroll-stage[data-index='0'] .moment:nth-child(1),
 .scroll-stage[data-index='1'] .moment:nth-child(2),
 .scroll-stage[data-index='2'] .moment:nth-child(3) {
   opacity: 1;
   transform: none;
+  transition:
+    opacity 0.5s 0.2s,
+    transform 0.6s 0.2s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 .moment__time {
   font-family: var(--serif);

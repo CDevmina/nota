@@ -54,7 +54,6 @@ export default function Layers({ section }: { section: LayersSection }) {
                   style={{ ['--n' as string]: i } as CSSProperties}
                 >
                   <Drawing part={layer.part} />
-                  <span className="stack__tag">{layer.name}</span>
                 </div>
               ))}
             </div>
