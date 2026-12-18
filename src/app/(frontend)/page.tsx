@@ -27,6 +27,7 @@ export default async function Home() {
   return (
     <>
       <SmoothScroll />
+      <div className="progress" aria-hidden="true" />
       <SiteHeader settings={settings} />
       <main>
         <SectionRenderer sections={homepage.sections} />

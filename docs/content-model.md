@@ -9,12 +9,12 @@ The schema is TypeScript in `src/payload/`. Payload generates
 derives every type the components use from that file, so a schema change that
 breaks a component is a type error rather than a blank section.
 
-## Page (global `page`)
+## Page (global `keyboard`)
 
 | Field | Type |
 |---|---|
 | `seo` | group: page title, description, share image path, hide from search |
-| `sections` | blocks: the six section types below |
+| `sections` | blocks: the eight section types below |
 
 Blocks are what let an editor reorder the page. `SectionRenderer` turns each
 one into its React component by `blockType`, so a new kind of section means
@@ -28,21 +28,24 @@ section doesn't break the nav.
 
 | Block | Fields | Notes |
 |---|---|---|
-| `hero` | `heading`, `intro`, `countTo`, `countUnit`, `scrollHint` | A line break in the heading is kept. `countTo` (1 to 99) is the number the corner counts up to as you scroll. |
+| `intro` | `eyebrow`, `heading`, `intro`, `scrollHint` | Split the heading in two with a line break: the lines sit either side of the video and part as it opens. |
 | `statement` | `text` | One paragraph, filled in letter by letter. Capped at 260 characters so it fits a screen. |
-| `steps` | `heading`, `steps[]` | Each step has a title, body and a `pose`: put-on, close-off or stay, which picks its clip. Up to 4. |
-| `specs` | `heading`, `groups[]` | Groups of plain text lines. |
-| `listen` | `heading`, `intro`, `modes[]` | Each mode has a name, a note and a `level`: quiet, aware or open, which sets the readout and the sound. |
-| `closing` | `heading`, `body`, `buttonLabel` | The button opens the waitlist. |
+| `layers` | `heading`, `intro`, `layers[]` | The exploded view, top layer first. Each has a name, a note and a `part` (keycaps, switches, plate, foam, pcb or case) that picks its drawing. 2 to 6. |
+| `typetest` | `heading`, `intro`, `sample`, `prompt`, `switches[]` | `sample` is the line to type. Each switch has a name, a note and a `feel`: linear, tactile or clicky, which sets the sound. Up to 3. |
+| `numbers` | `heading`, `stats[]` | Each stat is a `value`, a `unit`, a label and a note. Decimals are kept as typed. 2 to 5. |
+| `day` | `heading`, `moments[]` | Each moment has a `time`, a title, a body and a `shot`: hands, keys or late, which picks its clip. Up to 3. |
+| `specs` | `heading`, `groups[]` | Groups of label and value rows. |
+| `closing` | `ticker`, `heading`, `body`, `buttonLabel` | The ticker loops across the top. The button opens the waitlist. |
 
-Poses and levels are select fields rather than free text, so the editor can
-only pick something there's a clip or a sound for.
+Parts, feels and shots are select fields rather than free text, so the editor
+can only pick something there's a drawing, a sound or a clip for.
 
-The page used to live in a global called `homepage` (the desk timer). That
-document is still in the database, untouched, so going back is a revert of the
-code rather than a restore of content.
+Earlier versions of the page are still in the database, untouched: the desk
+timer in the global `homepage` and the headphones in `page` (with their header
+and footer in `site-settings` and `site`). Going back to either is a revert of
+the code rather than a restore of content.
 
-## Header, footer and waitlist (global `site`)
+## Header, footer and waitlist (global `keyboard-site`)
 
 `brandName` (the wordmark), `headerLinks`, `ctaLabel` (the header button), a
 `waitlist` group with all of the dialog's copy including its error messages,

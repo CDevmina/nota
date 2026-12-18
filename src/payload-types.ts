@@ -88,12 +88,12 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
-    page: Page;
-    site: Site;
+    keyboard: Keyboard;
+    'keyboard-site': KeyboardSite;
   };
   globalsSelect: {
-    page: PageSelect<false> | PageSelect<true>;
-    site: SiteSelect<false> | SiteSelect<true>;
+    keyboard: KeyboardSelect<false> | KeyboardSelect<true>;
+    'keyboard-site': KeyboardSiteSelect<false> | KeyboardSiteSelect<true>;
   };
   locale: null;
   widgets: {
@@ -315,9 +315,9 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  * The whole page, top to bottom. Drag sections to reorder them.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "page".
+ * via the `definition` "keyboard".
  */
-export interface Page {
+export interface Keyboard {
   id: string;
   seo: {
     metaTitle: string;
@@ -335,19 +335,18 @@ export interface Page {
          */
         anchorId?: string | null;
         /**
-         * A line break here is kept on the page.
+         * Small line above the heading.
+         */
+        eyebrow?: string | null;
+        /**
+         * Two lines, split by a line break. They sit either side of the video and part as it opens up.
          */
         heading: string;
         intro: string;
-        /**
-         * The number counts up to this while you scroll the hero, 1 to 99.
-         */
-        countTo: number;
-        countUnit: string;
         scrollHint?: string | null;
         id?: string | null;
         blockName?: string | null;
-        blockType: 'hero';
+        blockType: 'intro';
       }
     | {
         /**
@@ -368,15 +367,22 @@ export interface Page {
          */
         anchorId?: string | null;
         heading: string;
-        steps: {
-          title: string;
-          body: string;
-          pose: 'put-on' | 'close-off' | 'stay';
+        intro?: string | null;
+        /**
+         * Top to bottom. The board comes apart in this order as you scroll.
+         */
+        layers: {
+          name: string;
+          note: string;
+          /**
+           * Which drawing stands for this layer.
+           */
+          part: 'keycaps' | 'switches' | 'plate' | 'foam' | 'pcb' | 'case';
           id?: string | null;
         }[];
         id?: string | null;
         blockName?: string | null;
-        blockType: 'steps';
+        blockType: 'layers';
       }
     | {
         /**
@@ -386,20 +392,68 @@ export interface Page {
         heading: string;
         intro?: string | null;
         /**
-         * Each one is a button. With sound on, pressing it changes what you hear.
+         * The line visitors type. Lowercase reads best.
          */
-        modes: {
+        sample: string;
+        /**
+         * Shown on the pad before anyone starts.
+         */
+        prompt: string;
+        /**
+         * Each one is a button. With sound on, it changes what each key sounds like.
+         */
+        switches: {
           name: string;
           note?: string | null;
-          /**
-           * How much of the room gets through.
-           */
-          level: 'quiet' | 'aware' | 'open';
+          feel: 'linear' | 'tactile' | 'clicky';
           id?: string | null;
         }[];
         id?: string | null;
         blockName?: string | null;
-        blockType: 'listen';
+        blockType: 'typetest';
+      }
+    | {
+        /**
+         * Id the header links jump to, without the #. Keep it if you rename the section.
+         */
+        anchorId?: string | null;
+        heading: string;
+        /**
+         * They slide past sideways as you scroll down, each one counting up.
+         */
+        stats: {
+          value: number;
+          /**
+           * Right after the number, e.g. Hz or %.
+           */
+          unit?: string | null;
+          label: string;
+          note?: string | null;
+          id?: string | null;
+        }[];
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'numbers';
+      }
+    | {
+        /**
+         * Id the header links jump to, without the #. Keep it if you rename the section.
+         */
+        anchorId?: string | null;
+        heading: string;
+        moments: {
+          /**
+           * e.g. 09:12
+           */
+          time: string;
+          title: string;
+          body: string;
+          shot: 'hands' | 'keys' | 'late';
+          id?: string | null;
+        }[];
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'day';
       }
     | {
         /**
@@ -409,8 +463,9 @@ export interface Page {
         heading: string;
         groups: {
           title: string;
-          items: {
+          rows: {
             label: string;
+            value: string;
             id?: string | null;
           }[];
           id?: string | null;
@@ -424,6 +479,10 @@ export interface Page {
          * Id the header links jump to, without the #. Keep it if you rename the section.
          */
         anchorId?: string | null;
+        /**
+         * Runs across the screen on a loop, above the heading.
+         */
+        ticker?: string | null;
         heading: string;
         body?: string | null;
         /**
@@ -440,9 +499,9 @@ export interface Page {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site".
+ * via the `definition` "keyboard-site".
  */
-export interface Site {
+export interface KeyboardSite {
   id: string;
   /**
    * Shown as the wordmark in the header and footer.
@@ -499,9 +558,9 @@ export interface Site {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "page_select".
+ * via the `definition` "keyboard_select".
  */
-export interface PageSelect<T extends boolean = true> {
+export interface KeyboardSelect<T extends boolean = true> {
   seo?:
     | T
     | {
@@ -513,14 +572,13 @@ export interface PageSelect<T extends boolean = true> {
   sections?:
     | T
     | {
-        hero?:
+        intro?:
           | T
           | {
               anchorId?: T;
+              eyebrow?: T;
               heading?: T;
               intro?: T;
-              countTo?: T;
-              countUnit?: T;
               scrollHint?: T;
               id?: T;
               blockName?: T;
@@ -533,34 +591,71 @@ export interface PageSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        steps?:
-          | T
-          | {
-              anchorId?: T;
-              heading?: T;
-              steps?:
-                | T
-                | {
-                    title?: T;
-                    body?: T;
-                    pose?: T;
-                    id?: T;
-                  };
-              id?: T;
-              blockName?: T;
-            };
-        listen?:
+        layers?:
           | T
           | {
               anchorId?: T;
               heading?: T;
               intro?: T;
-              modes?:
+              layers?:
                 | T
                 | {
                     name?: T;
                     note?: T;
-                    level?: T;
+                    part?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        typetest?:
+          | T
+          | {
+              anchorId?: T;
+              heading?: T;
+              intro?: T;
+              sample?: T;
+              prompt?: T;
+              switches?:
+                | T
+                | {
+                    name?: T;
+                    note?: T;
+                    feel?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        numbers?:
+          | T
+          | {
+              anchorId?: T;
+              heading?: T;
+              stats?:
+                | T
+                | {
+                    value?: T;
+                    unit?: T;
+                    label?: T;
+                    note?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        day?:
+          | T
+          | {
+              anchorId?: T;
+              heading?: T;
+              moments?:
+                | T
+                | {
+                    time?: T;
+                    title?: T;
+                    body?: T;
+                    shot?: T;
                     id?: T;
                   };
               id?: T;
@@ -575,10 +670,11 @@ export interface PageSelect<T extends boolean = true> {
                 | T
                 | {
                     title?: T;
-                    items?:
+                    rows?:
                       | T
                       | {
                           label?: T;
+                          value?: T;
                           id?: T;
                         };
                     id?: T;
@@ -590,6 +686,7 @@ export interface PageSelect<T extends boolean = true> {
           | T
           | {
               anchorId?: T;
+              ticker?: T;
               heading?: T;
               body?: T;
               buttonLabel?: T;
@@ -603,9 +700,9 @@ export interface PageSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site_select".
+ * via the `definition` "keyboard-site_select".
  */
-export interface SiteSelect<T extends boolean = true> {
+export interface KeyboardSiteSelect<T extends boolean = true> {
   brandName?: T;
   headerLinks?:
     | T

@@ -4,7 +4,7 @@ name: Media
 # and commits them to the branch. Change the list and push to re-cut them.
 on:
   push:
-    branches: [headphones]
+    branches: [keyboard]
     paths:
       - src/lib/media.json
       - scripts/media.sh

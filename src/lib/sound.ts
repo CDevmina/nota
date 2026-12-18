@@ -1,157 +1,90 @@
-import type { Level } from './types';
+import type { Feel } from './types';
 
 /**
- * The page's sound. It is made in the browser with the Web Audio API, so there
- * are no audio files to download or license, and nothing plays until the
- * visitor turns it on (browsers wouldn't allow it anyway).
+ * Key sounds, made in the browser with the Web Audio API: no audio files to
+ * download or license. Nothing plays until the visitor turns sound on.
  *
- * Two layers go into one output:
+ * A key press is three things layered, and the switch decides the mix:
  *
- *  - The room: a low rumble (brown noise under 200 Hz), the murmur of a café
- *    (noise in the voice band that swells and falls) and now and then a cup
- *    set down on a saucer somewhere to the left or right.
- *  - The music: a soft, slow chord. It's what you put the headphones on for.
+ *  - the body: a few milliseconds of noise through a band-pass filter. Lower
+ *    and wider for a linear switch, which is the "thock"; brighter for the
+ *    others.
+ *  - the bottom-out: a short sine that drops in pitch, the cap hitting the
+ *    plate. Heavier for the space bar.
+ *  - the extra: a faint bump before the bottom for tactile, a sharp click
+ *    before it for clicky.
  *
- * `quiet` is the noise cancelling. At 0 you hear the room as it is; as it goes
- * to 1 the room is muffled and turned down until only the music is left. Aware
- * mode takes the rumble out but lets the voice band through.
+ * Letting go makes a smaller, higher version of the body. Every hit is nudged
+ * a few percent in pitch and level so fast typing never sounds like a loop.
  */
 
-type Room = {
-  ctx: AudioContext;
-  out: GainNode;
-  roomFilter: BiquadFilterNode;
-  rumble: GainNode;
-  murmur: GainNode;
-  cups: GainNode;
-  music: GainNode;
+type Voice = { ctx: AudioContext; out: GainNode; noise: AudioBuffer };
+
+const MIX: Record<Feel, { body: number; q: number; level: number; thump: number }> = {
+  linear: { body: 850, q: 1.1, level: 0.55, thump: 0.32 },
+  tactile: { body: 1250, q: 1.4, level: 0.5, thump: 0.24 },
+  clicky: { body: 1700, q: 1.6, level: 0.4, thump: 0.2 },
 };
 
-const FADE = 0.12;
-
-function noise(ctx: AudioContext, brown: boolean) {
-  const length = ctx.sampleRate * 4;
-  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const data = buffer.getChannelData(ch);
-    let last = 0;
-    for (let i = 0; i < length; i++) {
-      const white = Math.random() * 2 - 1;
-      if (brown) {
-        // Integrating white noise gives brown noise: all weight, no hiss.
-        last = (last + 0.02 * white) / 1.02;
-        data[i] = last * 3.5;
-      } else {
-        data[i] = white;
-      }
-    }
-  }
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  source.loop = true;
-  source.start();
-  return source;
-}
-
-function build(): Room {
+function build(): Voice {
   const ctx = new AudioContext();
 
+  // Takes the fizz off the top so the noise reads as plastic, not static.
+  const tone = ctx.createBiquadFilter();
+  tone.type = 'lowpass';
+  tone.frequency.value = 7000;
   const out = ctx.createGain();
-  out.gain.value = 0;
-  out.connect(ctx.destination);
+  out.gain.value = 0.9;
+  out.connect(tone).connect(ctx.destination);
 
-  // Everything from the room passes one filter, which closes as cancelling
-  // comes on, like a cup sealing over the ear.
-  const roomFilter = ctx.createBiquadFilter();
-  roomFilter.type = 'lowpass';
-  roomFilter.frequency.value = 12000;
-  roomFilter.connect(out);
+  // One short buffer of white noise, reused by every hit.
+  const noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.12), ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
-  const rumble = ctx.createGain();
-  const rumbleTone = ctx.createBiquadFilter();
-  rumbleTone.type = 'lowpass';
-  rumbleTone.frequency.value = 200;
-  noise(ctx, true).connect(rumbleTone).connect(rumble).connect(roomFilter);
-
-  const murmur = ctx.createGain();
-  const voiceBand = ctx.createBiquadFilter();
-  voiceBand.type = 'bandpass';
-  voiceBand.frequency.value = 700;
-  voiceBand.Q.value = 0.7;
-  const swell = ctx.createGain();
-  swell.gain.value = 0.7;
-  // Two slow, out-of-step swells so the chatter never settles into a loop.
-  for (const [rate, depth] of [
-    [0.13, 0.2],
-    [0.31, 0.12],
-  ]) {
-    const lfo = ctx.createOscillator();
-    const amount = ctx.createGain();
-    lfo.frequency.value = rate;
-    amount.gain.value = depth;
-    lfo.connect(amount).connect(swell.gain);
-    lfo.start();
-  }
-  noise(ctx, false).connect(voiceBand).connect(swell).connect(murmur).connect(roomFilter);
-
-  const cups = ctx.createGain();
-  cups.connect(roomFilter);
-
-  const music = ctx.createGain();
-  const warmth = ctx.createBiquadFilter();
-  warmth.type = 'lowpass';
-  warmth.frequency.value = 1400;
-  warmth.connect(music).connect(out);
-  // A minor nine, spread out and slowly breathing.
-  [110, 164.81, 246.94, 261.63, 329.63].forEach((freq, i) => {
-    const osc = ctx.createOscillator();
-    const level = ctx.createGain();
-    const breathe = ctx.createOscillator();
-    const breatheDepth = ctx.createGain();
-    osc.type = i === 0 ? 'sine' : 'triangle';
-    osc.frequency.value = freq;
-    osc.detune.value = (i % 2 ? 1 : -1) * 4;
-    level.gain.value = i === 0 ? 0.09 : 0.035;
-    breathe.frequency.value = 0.07 + i * 0.023;
-    breatheDepth.gain.value = level.gain.value * 0.6;
-    breathe.connect(breatheDepth).connect(level.gain);
-    osc.connect(level).connect(warmth);
-    osc.start();
-    breathe.start();
-  });
-
-  return { ctx, out, roomFilter, rumble, murmur, cups, music };
+  return { ctx, out, noise };
 }
 
-/** A cup set down on a saucer: two bright partials that ring and die fast. */
-function cup(room: Room) {
-  const { ctx } = room;
-  const t = ctx.currentTime;
-  const pan = ctx.createStereoPanner();
-  pan.pan.value = Math.random() * 1.6 - 0.8;
-  pan.connect(room.cups);
-  const base = 2200 + Math.random() * 1400;
-  for (const [ratio, level] of [
-    [1, 0.05],
-    [2.76, 0.02],
-  ]) {
-    const osc = ctx.createOscillator();
-    const env = ctx.createGain();
-    osc.frequency.value = base * ratio;
-    env.gain.setValueAtTime(level, t);
-    env.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
-    osc.connect(env).connect(pan);
-    osc.start(t);
-    osc.stop(t + 0.4);
-  }
+const wobble = (amount: number) => 1 + (Math.random() * 2 - 1) * amount;
+
+type Burst = { type: BiquadFilterType; freq: number; q: number; level: number; decay: number };
+
+/** A burst of filtered noise that starts at `at` and dies away over `decay`. */
+function burst(v: Voice, dest: AudioNode, at: number, { type, freq, q, level, decay }: Burst) {
+  const src = v.ctx.createBufferSource();
+  src.buffer = v.noise;
+  src.playbackRate.value = wobble(0.1);
+  const filter = v.ctx.createBiquadFilter();
+  filter.type = type;
+  filter.frequency.value = freq;
+  filter.Q.value = q;
+  const env = v.ctx.createGain();
+  env.gain.setValueAtTime(0.0001, at);
+  env.gain.exponentialRampToValueAtTime(level, at + 0.0015);
+  env.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+  src.connect(filter).connect(env).connect(dest);
+  src.start(at);
+  src.stop(at + decay + 0.02);
 }
 
-class Sound {
-  private room?: Room;
+/** The cap hitting the plate: a sine that falls in pitch, gone in a blink. */
+function thump(v: Voice, dest: AudioNode, at: number, freq: number, level: number, decay: number) {
+  const osc = v.ctx.createOscillator();
+  const env = v.ctx.createGain();
+  osc.frequency.setValueAtTime(freq, at);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.5, at + decay);
+  env.gain.setValueAtTime(0.0001, at);
+  env.gain.exponentialRampToValueAtTime(level, at + 0.002);
+  env.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+  osc.connect(env).connect(dest);
+  osc.start(at);
+  osc.stop(at + decay + 0.02);
+}
+
+class KeySound {
+  private voice?: Voice;
   private on = false;
-  private quiet = 0;
-  private level: Level | null = null;
-  private cupTimer = 0;
+  private feel: Feel = 'linear';
   private listeners = new Set<(on: boolean) => void>();
 
   get enabled() {
@@ -160,6 +93,7 @@ class Sound {
 
   subscribe(fn: (on: boolean) => void) {
     this.listeners.add(fn);
+    fn(this.on);
     return () => {
       this.listeners.delete(fn);
     };
@@ -167,117 +101,91 @@ class Sound {
 
   async toggle() {
     if (this.on) {
-      this.blip(false);
-      this.stop();
-    } else {
-      await this.start();
-      this.blip(true);
-    }
-  }
-
-  /** Noise cancelling from scrolling, 0 to 1. A chosen mode is dropped. */
-  setQuiet(value: number) {
-    this.level = null;
-    this.quiet = Math.min(Math.max(value, 0), 1);
-    this.apply(FADE);
-  }
-
-  /** A listening mode picked from the buttons. */
-  setLevel(level: Level) {
-    this.level = level;
-    this.quiet = level === 'quiet' ? 1 : 0;
-    this.apply(0.5);
-  }
-
-  /** A short tick for pressing a control. Higher going on, lower going off. */
-  blip(up = true) {
-    const room = this.room;
-    if (!this.on || !room) return;
-    const { ctx } = room;
-    const t = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const env = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(up ? 660 : 880, t);
-    osc.frequency.exponentialRampToValueAtTime(up ? 990 : 520, t + 0.07);
-    env.gain.setValueAtTime(0.0001, t);
-    env.gain.exponentialRampToValueAtTime(0.12, t + 0.008);
-    env.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-    osc.connect(env).connect(room.ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.15);
-  }
-
-  private async start() {
-    this.room ??= build();
-    await this.room.ctx.resume();
-    this.on = true;
-    this.apply(0);
-    this.room.out.gain.setTargetAtTime(0.9, this.room.ctx.currentTime, 0.4);
-    this.scheduleCup();
-    document.addEventListener('visibilitychange', this.onVisibility);
-    this.emit();
-  }
-
-  private stop() {
-    const room = this.room;
-    this.on = false;
-    window.clearTimeout(this.cupTimer);
-    document.removeEventListener('visibilitychange', this.onVisibility);
-    if (room) {
-      room.out.gain.setTargetAtTime(0, room.ctx.currentTime, 0.08);
+      this.on = false;
+      const voice = this.voice;
       window.setTimeout(() => {
-        if (!this.on) void room.ctx.suspend();
-      }, 400);
+        if (!this.on) void voice?.ctx.suspend();
+      }, 300);
+    } else {
+      this.voice ??= build();
+      await this.voice.ctx.resume();
+      this.on = true;
+      // Turning it on is itself a key press, so you hear what you've switched on.
+      this.press();
     }
-    this.emit();
+    this.listeners.forEach((fn) => fn(this.on));
   }
 
-  private onVisibility = () => {
-    if (!this.room) return;
-    if (document.hidden) void this.room.ctx.suspend();
-    else if (this.on) void this.room.ctx.resume();
-  };
+  setFeel(feel: Feel) {
+    this.feel = feel;
+  }
 
-  private scheduleCup() {
-    this.cupTimer = window.setTimeout(
-      () => {
-        if (!this.on || !this.room) return;
-        cup(this.room);
-        this.scheduleCup();
-      },
-      1800 + Math.random() * 4200,
+  /**
+   * One key going down. `pan` places it left to right (-1 to 1), by where the
+   * key sits on the board; `heavy` is for the space bar and other long keys.
+   */
+  press(pan = 0, heavy = false) {
+    const v = this.voice;
+    if (!this.on || !v) return;
+    const mix = MIX[this.feel];
+    const t = v.ctx.currentTime + 0.005;
+    const dest = this.panner(v, pan);
+
+    if (this.feel === 'clicky') {
+      // The click jacket snaps before the key reaches the bottom.
+      burst(v, dest, t, { type: 'highpass', freq: 4200, q: 0.8, level: 0.38 * wobble(0.15), decay: 0.012 });
+    } else if (this.feel === 'tactile') {
+      burst(v, dest, t, { type: 'bandpass', freq: 2600, q: 2, level: 0.08 * wobble(0.2), decay: 0.01 });
+    }
+    const bottom = this.feel === 'linear' ? t : t + 0.014;
+    burst(v, dest, bottom, {
+      type: 'bandpass',
+      freq: mix.body * wobble(0.08) * (heavy ? 0.7 : 1),
+      q: mix.q,
+      level: mix.level * wobble(0.15),
+      decay: heavy ? 0.09 : 0.05,
+    });
+    thump(
+      v,
+      dest,
+      bottom,
+      (heavy ? 120 : 190) * wobble(0.06),
+      mix.thump * (heavy ? 1.4 : 1),
+      heavy ? 0.1 : 0.06,
     );
   }
 
-  private apply(seconds: number) {
-    const room = this.room;
-    if (!room) return;
-    const t = room.ctx.currentTime;
-    const ramp = (param: AudioParam, value: number) =>
-      seconds ? param.setTargetAtTime(value, t, seconds / 3) : param.setValueAtTime(value, t);
-
-    const open = 1 - this.quiet;
-    const aware = this.level === 'aware';
-
-    ramp(room.rumble.gain, aware ? 0 : 0.55 * open);
-    ramp(room.murmur.gain, aware ? 0.3 : 0.32 * open);
-    ramp(room.cups.gain, aware ? 0.7 : open);
-    // 12 kHz with the room open, down to 250 Hz with cancelling at full.
-    ramp(room.roomFilter.frequency, aware ? 6000 : 250 * Math.pow(48, open));
-    // The music sits under the room until the room goes away.
-    ramp(room.music.gain, 0.45 + 0.55 * this.quiet);
+  /** The key coming back up: smaller and a little higher than going down. */
+  release(pan = 0, heavy = false) {
+    const v = this.voice;
+    if (!this.on || !v) return;
+    const mix = MIX[this.feel];
+    const t = v.ctx.currentTime + 0.005;
+    const dest = this.panner(v, pan);
+    burst(v, dest, t, {
+      type: 'bandpass',
+      freq: mix.body * 1.6 * wobble(0.08) * (heavy ? 0.8 : 1),
+      q: mix.q,
+      level: mix.level * 0.28 * wobble(0.2),
+      decay: heavy ? 0.05 : 0.03,
+    });
+    if (this.feel === 'clicky') {
+      burst(v, dest, t, { type: 'highpass', freq: 3800, q: 0.8, level: 0.12, decay: 0.008 });
+    }
   }
 
-  private emit() {
-    this.listeners.forEach((fn) => fn(this.on));
+  private panner(v: Voice, pan: number) {
+    const node = v.ctx.createStereoPanner();
+    node.pan.value = Math.max(-1, Math.min(1, pan * 0.6));
+    node.connect(v.out);
+    return node;
   }
 }
 
-let sound: Sound | undefined;
+let sound: KeySound | undefined;
 
 /** One sound for the whole page, made the first time something asks for it. */
 export function getSound() {
-  sound ??= new Sound();
+  sound ??= new KeySound();
   return sound;
 }

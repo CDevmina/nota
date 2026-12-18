@@ -1,8 +1,10 @@
 import type { Section } from '@/lib/types';
-import Hero from './sections/Hero';
+import Intro from './sections/Intro';
 import Statement from './sections/Statement';
-import Steps from './sections/Steps';
-import Listen from './sections/Listen';
+import Layers from './sections/Layers';
+import TypeTest from './sections/TypeTest';
+import Numbers from './sections/Numbers';
+import Day from './sections/Day';
 import Specs from './sections/Specs';
 import Closing from './sections/Closing';
 
@@ -13,14 +15,18 @@ export default function SectionRenderer({ sections }: { sections: Section[] }) {
       {sections.map((section, i) => {
         const key = section.id ?? `${section.blockType}-${i}`;
         switch (section.blockType) {
-          case 'hero':
-            return <Hero key={key} section={section} />;
+          case 'intro':
+            return <Intro key={key} section={section} />;
           case 'statement':
             return <Statement key={key} section={section} />;
-          case 'steps':
-            return <Steps key={key} section={section} />;
-          case 'listen':
-            return <Listen key={key} section={section} />;
+          case 'layers':
+            return <Layers key={key} section={section} />;
+          case 'typetest':
+            return <TypeTest key={key} section={section} />;
+          case 'numbers':
+            return <Numbers key={key} section={section} />;
+          case 'day':
+            return <Day key={key} section={section} />;
           case 'specs':
             return <Specs key={key} section={section} />;
           case 'closing':

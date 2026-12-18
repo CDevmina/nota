@@ -16,6 +16,10 @@ trap 'rm -rf "$work"' EXIT
 # on the black page: most of the colour out, a touch darker.
 look="eq=saturation=0.3:contrast=1.05:brightness=-0.03"
 
+# Start from an empty folder so frames from clips no longer listed don't linger.
+rm -rf "$shots"
+mkdir -p "$shots"
+
 fetch() {
   local id=$1 url=$2 out="$work/$1.mp4"
   [[ -s $out ]] && return 0
@@ -53,7 +57,6 @@ jq -c '.clips[]' "$manifest" | while read -r clip; do
   fi
 
   out="$shots/$name"
-  rm -rf "$out"
   mkdir -p "$out/sm"
   for png in "$tmp"/*.png; do
     n=$(basename "$png" .png)

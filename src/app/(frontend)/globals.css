@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
 /*
- * Stint, after hours. The page is the desk at night: black, with the dial's
- * amber ring as the only colour. The accent is kept for things that are lit,
- * so it means "this is the light" wherever it appears. Headlines are a light
+ * Stint, after hours. The page is the desk at night: black, with the amber of
+ * a backlit key as the only colour. The accent is kept for things that are
+ * lit, so it means "this is on" wherever it appears. Headlines are a light
  * serif set large; everything you read or press is a plain grotesque.
  */
 :root {
@@ -261,51 +261,8 @@ body {
   }
 }
 
-/* ---------------------------------------------------------------- photos */
+/* ----------------------------------------------------------------- clips */
 
-/*
- * Stacked photos that cross-fade. The one shown is picked by the nearest
- * data-index: the scroll stage's for Steps and Details, the stack's own for
- * Finishes. Edges fade into the page so a photo never shows a hard border.
- */
-.photo-stack {
-  position: relative;
-  mask-image: radial-gradient(farthest-side at 50% 50%, #000 45%, transparent 100%);
-}
-.photo-stack__item {
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-.scroll-stage[data-index='0'] .photo-stack__item:nth-child(1),
-.scroll-stage[data-index='1'] .photo-stack__item:nth-child(2),
-.scroll-stage[data-index='2'] .photo-stack__item:nth-child(3),
-.scroll-stage[data-index='3'] .photo-stack__item:nth-child(4),
-.scroll-stage[data-index='4'] .photo-stack__item:nth-child(5),
-.photo-stack[data-index='0'] > .photo-stack__item:nth-child(1),
-.photo-stack[data-index='1'] > .photo-stack__item:nth-child(2),
-.photo-stack[data-index='2'] > .photo-stack__item:nth-child(3),
-.photo-stack[data-index='3'] > .photo-stack__item:nth-child(4),
-.photo-stack[data-index='4'] > .photo-stack__item:nth-child(5),
-.photo-stack[data-index='5'] > .photo-stack__item:nth-child(6) {
-  opacity: 1;
-}
-
-/* ------------------------------------------------------------------ hero */
-
-.hero__photo {
-  position: absolute;
-  inset: 0 0 0 34%;
-  opacity: 0.8;
-  mask-image: linear-gradient(90deg, transparent, #000 10%), linear-gradient(0deg, transparent, #000 25%);
-  mask-composite: intersect;
-}
-/* The ear cup is at the left edge of the footage; keep it in frame. */
-.hero__photo .clip__poster,
-.hero__photo .clip__canvas,
-.listen__photo img {
-  object-position: left center;
-}
 /* A scroll clip: a poster image with the canvas drawn over it, both filling
    their box. Cover fills it with footage; contain keeps the whole frame in
    view, with black around it that the black page swallows. */
@@ -326,94 +283,200 @@ body {
   object-fit: contain;
 }
 
-.hero__heading {
+/* ------------------------------------------------------- page progress */
+
+/* A hairline along the top that fills as you read down the page. Browsers
+   without scroll-driven animations just don't get it. */
+.progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 101;
+  height: 2px;
+  background: var(--light);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: fill linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  .progress {
+    display: none;
+  }
+}
+@keyframes fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ----------------------------------------------------------------- intro */
+
+/*
+ * --o opens the window over the first half of the stage; --e brings the copy
+ * up over the second half, once the footage fills the screen.
+ */
+.intro__camera {
+  --o: clamp(0, var(--p) * 1.9, 1);
+  --e: clamp(0, (var(--p) - 0.55) * 3, 1);
+}
+.intro__frame {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    calc(24% * (1 - var(--o))) calc(31% * (1 - var(--o))) round calc(1.25rem * (1 - var(--o)))
+  );
+}
+.intro__frame .clip {
+  transform: scale(calc(1.18 - 0.18 * var(--o)));
+}
+.intro__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.85), transparent 50%);
+  opacity: var(--e);
+}
+
+.intro__eyebrow {
+  position: absolute;
+  right: var(--gutter);
+  top: calc(var(--header-h) + 5svh);
+  font-size: 0.9375rem;
+  color: var(--ash);
+  opacity: calc(1 - var(--o) * 2);
+}
+
+.intro__heading {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   font-family: var(--serif);
   font-weight: 300;
-  font-size: clamp(3.25rem, 10vw, 10.5rem);
-  line-height: 0.88;
+  font-size: clamp(3rem, 8.4vw, 9.5rem);
+  line-height: 0.9;
   letter-spacing: -0.05em;
 }
-.hero__line {
+.intro__line {
   position: absolute;
-  max-width: 9em;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  opacity: calc(1 - var(--o) * 1.15);
 }
-.hero__line--top {
+.intro__line--a {
   left: var(--gutter);
-  top: calc(var(--header-h) + 6svh);
+  top: calc(var(--header-h) + 3svh);
+  transform: translateX(calc(var(--o) * -35vw));
 }
-.hero__line--bottom {
+.intro__line--b {
   right: var(--gutter);
-  bottom: 8svh;
+  bottom: 5svh;
   text-align: right;
+  transform: translateX(calc(var(--o) * 35vw));
+}
+/* On load each line rises out of its own box. */
+.intro__line > span {
+  display: inline-block;
+  animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+.intro__line--b > span {
+  animation-delay: 0.15s;
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
 }
 
-.hero__count {
-  position: absolute;
-  right: var(--gutter);
-  top: calc(var(--header-h) + 6svh);
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: clamp(2.5rem, 4.5vw, 4.5rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--light);
-}
-.hero__unit {
-  font-family: var(--sans);
-  font-size: 0.9375rem;
-  letter-spacing: 0;
-  color: var(--ash);
-}
-
-.hero__intro {
+.intro__copy {
   position: absolute;
   left: var(--gutter);
-  bottom: calc(8svh + 0.5rem);
-  max-width: 22rem;
-  color: var(--ash);
-  font-size: 1.0625rem;
-  line-height: 1.5;
+  bottom: 9svh;
+  max-width: 27rem;
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  line-height: 1.45;
+  opacity: var(--e);
+  transform: translateY(calc((1 - var(--e)) * 2rem));
 }
-.hero__hint {
+
+.intro__hint {
   position: absolute;
   left: 50%;
-  bottom: 1.5rem;
-  transform: translateX(-50%);
-  font-size: 0.875rem;
+  bottom: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8125rem;
   color: var(--ash);
-  opacity: calc(1 - var(--p) * 4);
+  transform: translateX(-50%);
+  opacity: calc(1 - var(--p) * 6);
+}
+.intro__hint::after {
+  content: '';
+  width: 1px;
+  height: 2.25rem;
+  background: linear-gradient(var(--light), transparent);
+  transform-origin: top;
+  animation: drip 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes drip {
+  0% {
+    transform: scaleY(0);
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
 }
 
 @media (max-width: 899px) {
-  .hero__photo {
-    inset: 16% -24% 26%;
-    mask-image: radial-gradient(70% 60% at 50% 50%, #000 60%, transparent 100%);
+  .intro__frame {
+    clip-path: inset(
+      calc(30% * (1 - var(--o))) calc(7% * (1 - var(--o))) round calc(1rem * (1 - var(--o)))
+    );
   }
-  .hero__line--top {
+  .intro__heading {
+    font-size: clamp(2.75rem, 13vw, 5rem);
+  }
+  .intro__line--a {
     top: calc(var(--header-h) + 1.5rem);
+    transform: translateX(calc(var(--o) * -70vw));
   }
-  .hero__line--bottom {
-    bottom: calc(1.5rem + 7.5rem);
+  .intro__line--b {
+    bottom: 2.5rem;
+    transform: translateX(calc(var(--o) * 70vw));
   }
-  .hero__count {
-    top: auto;
-    right: auto;
-    left: var(--gutter);
-    bottom: calc(1.5rem + 15rem);
+  .intro__eyebrow {
     display: none;
   }
-  .hero__intro {
-    bottom: 1.5rem;
+  .intro__copy {
     right: var(--gutter);
-    max-width: none;
-    font-size: 1rem;
+    bottom: 3rem;
   }
-  .hero__hint {
+  .intro__hint {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__line,
+  .intro__line > span {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .intro__copy {
+    bottom: auto;
+    top: 42%;
   }
 }
 
@@ -424,20 +487,19 @@ body {
   place-items: center;
   padding: var(--header-h) var(--gutter);
 }
-/* The clip sits behind the words, dim enough that they always read first. */
-.statement__photo {
+/* The clip sits far behind the words, dim enough that they always read first. */
+.statement__clip {
   position: absolute;
   inset: 0;
-  opacity: 0.4;
-  mask-image: radial-gradient(60% 60% at 50% 50%, #000 30%, transparent 100%);
+  opacity: 0.32;
+  transform: scale(calc(1.12 - 0.12 * var(--p)));
+  mask-image: radial-gradient(70% 70% at 50% 50%, #000 20%, transparent 100%);
 }
 .statement__text {
   position: relative;
-}
-.statement__text {
-  max-width: 19em;
+  max-width: 20em;
   font-family: var(--serif);
-  font-size: clamp(1.9rem, 4.4vw, 4.25rem);
+  font-size: clamp(1.9rem, 4.2vw, 4rem);
   font-weight: 300;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -455,148 +517,268 @@ body {
   color: color-mix(in oklab, var(--bone) calc(var(--on) * 100%), var(--dim));
 }
 
-/* ----------------------------------------------------------------- steps */
+/* ------------------------------------------------------------ key grids */
 
-.steps__camera {
+/*
+ * Each row is 64 columns, four to a key unit, so every key width in
+ * keyboard-layout.ts is a whole number of columns.
+ */
+.keygrid {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+}
+.keygrid__row {
+  display: grid;
+  grid-template-columns: repeat(64, minmax(0, 1fr));
+}
+
+/* ----------------------------------------------------------------- layers */
+
+.layers__camera {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
   gap: 2rem;
-  padding: var(--header-h) 0 0 var(--gutter);
+  padding: var(--header-h) var(--gutter) 0;
 }
-.steps__list {
-  margin-top: 3rem;
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
+.layers__intro {
+  margin-top: 1rem;
+  max-width: 26rem;
+  color: var(--ash);
+}
+.layers__list {
+  margin-top: 2.25rem;
   max-width: 28rem;
 }
-.step {
+.layers__item {
   display: grid;
   grid-template-columns: 2.5rem 1fr;
-  gap: 0.75rem;
-  opacity: 0.3;
-  transition: opacity 0.4s;
+  gap: 0.5rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  transition: color 0.3s;
 }
-.step__number {
-  font-family: var(--serif);
-  font-size: 1.75rem;
-  font-weight: 300;
-  line-height: 1.1;
+.layers__num {
+  padding-top: 0.15rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
-.step__title {
-  font-size: 1.25rem;
+.layers__name {
+  font-size: 1.125rem;
   font-weight: 500;
   line-height: 1.3;
 }
-.step__body {
-  margin-top: 0.4rem;
+.layers__note {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
   color: var(--ash);
+  transition:
+    max-height 0.45s ease,
+    opacity 0.3s,
+    margin 0.45s;
 }
-.scroll-stage[data-index='0'] .step:nth-child(1),
-.scroll-stage[data-index='1'] .step:nth-child(2),
-.scroll-stage[data-index='2'] .step:nth-child(3),
-.scroll-stage[data-index='3'] .step:nth-child(4) {
+.scroll-stage[data-index='0'] .layers__item:nth-child(1),
+.scroll-stage[data-index='1'] .layers__item:nth-child(2),
+.scroll-stage[data-index='2'] .layers__item:nth-child(3),
+.scroll-stage[data-index='3'] .layers__item:nth-child(4),
+.scroll-stage[data-index='4'] .layers__item:nth-child(5),
+.scroll-stage[data-index='5'] .layers__item:nth-child(6) {
+  color: var(--bone);
+}
+.scroll-stage[data-index='0'] .layers__item:nth-child(1) .layers__note,
+.scroll-stage[data-index='1'] .layers__item:nth-child(2) .layers__note,
+.scroll-stage[data-index='2'] .layers__item:nth-child(3) .layers__note,
+.scroll-stage[data-index='3'] .layers__item:nth-child(4) .layers__note,
+.scroll-stage[data-index='4'] .layers__item:nth-child(5) .layers__note,
+.scroll-stage[data-index='5'] .layers__item:nth-child(6) .layers__note {
+  max-height: 6rem;
+  margin-top: 0.35rem;
   opacity: 1;
 }
-/* The step on screen takes the dial's colour: it is the one that's "on". */
-.scroll-stage[data-index='0'] .step:nth-child(1) .step__number,
-.scroll-stage[data-index='1'] .step:nth-child(2) .step__number,
-.scroll-stage[data-index='2'] .step:nth-child(3) .step__number,
-.scroll-stage[data-index='3'] .step:nth-child(4) .step__number {
+.scroll-stage[data-index='0'] .layers__item:nth-child(1) .layers__num,
+.scroll-stage[data-index='1'] .layers__item:nth-child(2) .layers__num,
+.scroll-stage[data-index='2'] .layers__item:nth-child(3) .layers__num,
+.scroll-stage[data-index='3'] .layers__item:nth-child(4) .layers__num,
+.scroll-stage[data-index='4'] .layers__item:nth-child(5) .layers__num,
+.scroll-stage[data-index='5'] .layers__item:nth-child(6) .layers__num {
   color: var(--light);
 }
-.steps__photos {
-  height: 100svh;
+
+/*
+ * The exploded drawing. The rig tips back over the first fifth of the stage
+ * (--t), then the layers lift apart along its depth (--s), the top layer
+ * furthest. It's shifted back by half the spread so it stays centred.
+ */
+.stack {
+  position: relative;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 1800px;
+}
+.stack__rig {
+  --t: clamp(0, var(--p) * 5, 1);
+  --s: clamp(0, (var(--p) - 0.12) * 1.6, 1);
+  --gap: clamp(2.5rem, 5.5svh, 4.75rem);
+  position: relative;
+  width: min(38rem, 42vw);
+  aspect-ratio: 16 / 6.6;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(58deg * var(--t))) rotateZ(calc(-30deg * var(--t)))
+    translateZ(calc(var(--s) * (var(--count) - 1) * var(--gap) * -0.5));
+}
+.stack__layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  outline: 1px solid transparent;
+  outline-offset: 6px;
+  transform: translateZ(calc((var(--count) - 1 - var(--n)) * (3px + var(--gap) * var(--s))));
+  transition:
+    outline-color 0.3s,
+    box-shadow 0.3s;
+}
+.stack .keygrid {
+  position: absolute;
+  inset: 7% 4.5%;
+  row-gap: 4%;
+}
+.stack .keygrid__row {
+  column-gap: 0.35%;
+}
+.stack .keygrid__key {
+  border-radius: 3px;
 }
 
+.stack__layer--keycaps {
+  border-color: transparent;
+}
+.stack__layer--keycaps .keygrid__key {
+  background: linear-gradient(180deg, #2a2723, #191715);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.stack__layer--switches {
+  border-color: transparent;
+}
+.stack__layer--switches .keygrid__key {
+  margin: 18%;
+  background: radial-gradient(circle, var(--light) 18%, #3a3027 22% 55%, #24201b 60%);
+  opacity: 0.85;
+}
+.stack__layer--plate {
+  background: #23211e;
+}
+.stack__layer--plate .keygrid__key {
+  margin: 12%;
+  background: var(--black);
+}
+.stack__layer--foam {
+  background:
+    radial-gradient(circle at 1px 1px, #3a3733 1px, transparent 1.5px) 0 0 / 7px 7px,
+    #121110;
+}
+.stack__layer--pcb {
+  background:
+    radial-gradient(circle, var(--light) 1.5px, transparent 2.5px) 12% 20% / 9% 32%,
+    repeating-linear-gradient(0deg, transparent 0 13px, #2a2825 13px 14px),
+    repeating-linear-gradient(90deg, transparent 0 21px, #2a2825 21px 22px),
+    #151412;
+}
+.stack__layer--case {
+  background: linear-gradient(160deg, #2e2b28, #121110 70%);
+  box-shadow: 0 18px 0 -2px #0a0908;
+}
+
+.scroll-stage[data-index='0'] .stack__layer:nth-child(1),
+.scroll-stage[data-index='1'] .stack__layer:nth-child(2),
+.scroll-stage[data-index='2'] .stack__layer:nth-child(3),
+.scroll-stage[data-index='3'] .stack__layer:nth-child(4),
+.scroll-stage[data-index='4'] .stack__layer:nth-child(5),
+.scroll-stage[data-index='5'] .stack__layer:nth-child(6) {
+  outline-color: var(--light);
+  box-shadow: 0 0 70px rgb(255 176 74 / 0.16);
+}
 @media (max-width: 899px) {
-  .steps__camera {
+  .layers__camera {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
     align-items: start;
     gap: 0;
-    padding-right: var(--gutter);
+    padding-top: calc(var(--header-h) + 0.5rem);
   }
-  .steps__list {
-    margin-top: 1.5rem;
-    gap: 1rem;
+  .layers__intro {
+    display: none;
   }
-  .step__title {
-    font-size: 1.1rem;
+  .layers__list {
+    margin-top: 1rem;
   }
-  .step__body {
+  .layers__item {
+    padding: 0.45rem 0;
+  }
+  .layers__name {
+    font-size: 1rem;
+  }
+  .layers__note {
     font-size: 0.9375rem;
   }
-  .steps__photos {
-    height: auto;
-    align-self: stretch;
-    margin-right: calc(-1 * var(--gutter));
-    margin-left: calc(-1 * var(--gutter));
+  .stack {
+    order: -1;
+    height: 42svh;
+  }
+  .stack__rig {
+    --gap: 1.9rem;
+    width: 72vw;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .step {
+  .layers__item {
+    color: var(--bone);
+  }
+  .layers__note {
+    max-height: none;
+    margin-top: 0.35rem;
     opacity: 1;
   }
 }
 
-/* ----------------------------------------------------------------- specs */
+/* -------------------------------------------------------------- type test */
 
-.specs {
+.typetest {
   padding: 9rem var(--gutter) 8rem;
 }
-.specs__grid {
-  margin-top: 4rem;
+.typetest__head {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 3rem 2rem;
-}
-.spec-group {
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
-}
-.spec-group__title {
-  font-family: var(--serif);
-  font-weight: 300;
-  font-size: 1.75rem;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-.spec-group ul {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  color: var(--ash);
-}
-
-/* ---------------------------------------------------------------- listen */
-
-.listen {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
   gap: 2rem;
-  min-height: 100svh;
-  padding-left: var(--gutter);
 }
-.listen__intro {
-  margin-top: 1rem;
+.typetest__intro {
+  justify-self: end;
+  max-width: 26rem;
   color: var(--ash);
-  max-width: 24rem;
 }
-.listen__modes {
-  margin-top: 2.5rem;
+.typetest__controls {
+  margin-top: 3rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+.switches {
   display: inline-flex;
   padding: 0.25rem;
   border: 1px solid var(--line);
   border-radius: 999px;
 }
-.mode {
-  padding: 0.55rem 1.25rem;
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1.1rem;
   border-radius: 999px;
   font-weight: 500;
   color: var(--ash);
@@ -605,111 +787,566 @@ body {
     color 0.15s,
     background 0.2s;
 }
-.mode:hover {
+.switch:hover {
   color: var(--bone);
 }
-.mode[aria-checked='true'] {
+.switch[aria-checked='true'] {
   color: var(--black);
   background: var(--bone);
 }
-.listen__note {
-  margin-top: 1.25rem;
-  min-height: 3em;
-  max-width: 24rem;
+/* The stem colours switch makers use for each kind: red, brown and blue. */
+.switch__stem {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 2px;
+}
+.switch--linear .switch__stem {
+  background: #d9583f;
+}
+.switch--tactile .switch__stem {
+  background: #a5754a;
+}
+.switch--clicky .switch__stem {
+  background: #5b8fd9;
+}
+.typetest__note {
+  flex: 1;
+  min-width: 14rem;
   color: var(--ash);
 }
-.listen__photo {
+.typetest__sound {
+  color: var(--light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pad {
   position: relative;
-  height: min(100svh, 62rem);
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 8%);
+  margin-top: 1.75rem;
+  padding: clamp(1.5rem, 3vw, 2.75rem) clamp(1.5rem, 3vw, 2.75rem) 4.75rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--raised);
+  transition: border-color 0.2s;
 }
-.listen__photo img {
-  object-fit: cover;
-  transition:
-    filter 0.6s,
-    transform 1.2s;
+.pad[data-focused] {
+  border-color: var(--dim);
 }
-/* Quiet is the dark, close version of the picture; open lets the room back in. */
-.listen[data-level='quiet'] .listen__photo img {
-  filter: brightness(0.7) contrast(1.1);
-  transform: scale(1.06);
-  transform-origin: left center;
-}
-.listen[data-level='aware'] .listen__photo img {
-  filter: brightness(0.85);
-  transform: scale(1.03);
-  transform-origin: left center;
-}
-.listen[data-level='open'] .listen__photo img {
-  filter: none;
-  transform: none;
-}
-.listen__readout {
-  position: absolute;
-  right: var(--gutter);
-  bottom: 2.5rem;
+.pad__line {
   font-family: var(--serif);
+  font-size: clamp(1.6rem, 3.4vw, 3rem);
   font-weight: 300;
-  font-size: clamp(3rem, 7vw, 6.5rem);
-  line-height: 1;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--dim);
+  /* Keeps the spaces, each in its own span, and still lets the line wrap at them. */
+  white-space: pre-wrap;
+}
+.pad__char[data-state='right'] {
+  color: var(--bone);
+}
+.pad__char[data-state='wrong'] {
+  color: #ff8a70;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
+}
+.pad[data-focused] .pad__char[data-state='next'] {
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  0% {
+    box-shadow: inset 2px 0 0 var(--light);
+  }
+  50% {
+    box-shadow: none;
+  }
+}
+.pad__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: text;
+  /* 16px or more stops iOS zooming in when it's focused. */
+  font-size: 16px;
+}
+.pad__prompt,
+.pad__again {
+  position: absolute;
+  left: clamp(1.5rem, 3vw, 2.75rem);
+  bottom: 1.5rem;
+  font-size: 0.9375rem;
+  color: var(--light);
+}
+.pad__prompt {
+  pointer-events: none;
+}
+.pad__again {
+  z-index: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pad__score {
+  position: absolute;
+  right: clamp(1.5rem, 3vw, 2.75rem);
+  bottom: 1.1rem;
+  display: flex;
+  gap: 2rem;
+  pointer-events: none;
+}
+.pad__score div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.pad__score dt {
+  font-size: 0.8125rem;
+  color: var(--ash);
+}
+.pad__score dd {
+  min-width: 2ch;
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 300;
   font-variant-numeric: tabular-nums;
 }
-.listen__readout span {
-  margin-left: 0.4rem;
-  font-family: inherit;
-  font-size: 0.3em;
+.pad[data-done] .pad__score dd {
+  color: var(--light);
+}
+
+.board {
+  max-width: 64rem;
+  margin: 2.5rem auto 0;
+  padding: clamp(0.6rem, 1.6vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: clamp(0.9rem, 2vw, 1.6rem);
+  background: linear-gradient(180deg, #1b1917, #0c0b0a);
+  box-shadow:
+    0 50px 90px -50px #000,
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.keygrid--live {
+  row-gap: clamp(3px, 0.45vw, 6px);
+}
+.keygrid--live .keygrid__row {
+  column-gap: clamp(3px, 0.45vw, 6px);
+}
+.keygrid--live .keygrid__key {
+  display: flex;
+  align-items: flex-start;
+  height: clamp(1.75rem, 3.7vw, 3.4rem);
+  padding: 0.35em 0.5em;
+  border-radius: clamp(4px, 0.5vw, 8px);
+  background: linear-gradient(180deg, #25221f, #181614);
+  box-shadow:
+    inset 0 -3px 0 #0b0a09,
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
   color: var(--ash);
+  font-size: clamp(0.5rem, 0.85vw, 0.8rem);
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform 0.05s,
+    box-shadow 0.08s,
+    color 0.1s;
+}
+.keygrid--live .keygrid__key[data-down] {
+  transform: translateY(2px);
+  color: var(--light);
+  background: linear-gradient(180deg, #2d2823, #1e1b18);
+  box-shadow:
+    inset 0 -1px 0 #0b0a09,
+    0 0 24px rgb(255 176 74 / 0.22);
 }
 
 @media (max-width: 899px) {
-  .listen {
+  .typetest {
+    padding-block: 6rem;
+  }
+  .typetest__head {
     grid-template-columns: 1fr;
-    padding: 6rem var(--gutter) 2rem;
   }
-  .listen__photo {
-    height: 55svh;
-    margin-inline: calc(-1 * var(--gutter));
-    mask-image: linear-gradient(180deg, transparent, #000 15%);
+  .typetest__intro {
+    justify-self: start;
+  }
+  .switch {
+    padding-inline: 0.85rem;
+  }
+  .pad__score {
+    gap: 1.25rem;
+  }
+  .pad__score dd {
+    font-size: 1.35rem;
+  }
+  .keygrid--live .keygrid__key {
+    padding: 0.25em 0.3em;
   }
 }
 
-/* --------------------------------------------------------------- closing */
+/* ---------------------------------------------------------------- numbers */
 
-.closing {
-  position: relative;
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: 6rem var(--gutter);
-  text-align: center;
-  overflow: hidden;
+/*
+ * The track is as wide as its panels, and moves left by exactly enough to
+ * bring the last one fully on screen by the end of the stage.
+ */
+.numbers__camera {
+  --panel: min(32rem, 74vw);
+  --gap: clamp(2rem, 5vw, 5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
-.closing__photo {
+.numbers__clip {
   position: absolute;
   inset: 0;
-  opacity: 0.45;
-  mask-image: radial-gradient(60% 70% at 50% 50%, #000 60%, transparent 100%);
+  opacity: 0.4;
+}
+.numbers__clip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #000, transparent 35%, transparent 65%, #000),
+    linear-gradient(0deg, #000, transparent 40%);
+}
+.numbers__heading {
+  position: absolute;
+  top: calc(var(--header-h) + 1.5rem);
+  left: var(--gutter);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--ash);
+}
+.numbers__track {
+  position: relative;
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+  padding-left: var(--gutter);
+  transform: translateX(
+    calc(
+      var(--p) * -1 *
+        (var(--count) * (var(--panel) + var(--gap)) - var(--gap) + var(--gutter) * 2 - 100vw)
+    )
+  );
+  will-change: transform;
+}
+.stat {
+  flex: none;
+  width: var(--panel);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--dim);
+}
+.stat__label {
+  color: var(--ash);
+}
+.stat__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.12em;
+  margin-top: 0.75rem;
+  font-family: var(--serif);
+  font-size: clamp(4.5rem, 11vw, 11rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.stat__unit {
+  font-size: 0.26em;
+  letter-spacing: 0;
+  color: var(--light);
+}
+.stat__note {
+  margin-top: 1.25rem;
+  max-width: 24rem;
+  color: var(--ash);
+}
+.numbers__bar {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 3rem;
+  height: 1px;
+  background: var(--line);
+}
+.numbers__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--light);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .numbers__camera {
+    padding: 8rem 0 5rem;
+  }
+  .numbers__track {
+    flex-wrap: wrap;
+    width: auto;
+    padding-right: var(--gutter);
+    row-gap: 3rem;
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------------- day */
+
+.day__clip {
+  position: absolute;
+  inset: 0;
+}
+.day__clip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.55) 35%, transparent 65%),
+    linear-gradient(180deg, rgb(0 0 0 / 0.6), transparent 25%);
+}
+.day__top {
+  position: absolute;
+  inset: calc(var(--header-h) + 1rem) var(--gutter) auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+}
+.day__heading {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--ash);
+}
+.day__marks {
+  display: flex;
+  flex: 0 1 26rem;
+  gap: 0.5rem;
+}
+.day__marks li {
+  flex: 1;
+  font-size: 0.75rem;
+  color: var(--ash);
+  font-variant-numeric: tabular-nums;
+}
+/* Each mark fills while its own stretch of the stage scrolls past. */
+.day__marks li::before {
+  content: '';
+  display: block;
+  height: 2px;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--light) calc(clamp(0, var(--p) * var(--count) - var(--i), 1) * 100%),
+    var(--dim) 0
+  );
+}
+.day__moments {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 8svh;
+  display: grid;
+}
+.moment {
+  grid-area: 1 / 1;
+  max-width: 40rem;
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+/* The old moment is gone before the new one comes in, so they never overlap. */
+.scroll-stage[data-index='0'] .moment:nth-child(1),
+.scroll-stage[data-index='1'] .moment:nth-child(2),
+.scroll-stage[data-index='2'] .moment:nth-child(3) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s 0.2s,
+    transform 0.6s 0.2s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.moment__time {
+  font-family: var(--serif);
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--light);
+  font-variant-numeric: tabular-nums;
+}
+.moment__colon {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+.moment__title {
+  margin-top: 1rem;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.moment__body {
+  margin-top: 0.4rem;
+  max-width: 30rem;
+  color: color-mix(in oklab, var(--bone) 75%, transparent);
+}
+
+@media (max-width: 899px) {
+  .day__top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .day__marks {
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day__moments {
+    gap: 2.5rem;
+  }
+  .moment {
+    grid-area: auto;
+    opacity: 1;
+    transform: none;
+  }
+  .moment__colon {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ specs */
+
+.specs {
+  padding: 9rem var(--gutter) 8rem;
+}
+.specs__grid {
+  margin-top: 4rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 3rem 2.5rem;
+}
+.spec-group__title {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.spec-group dl {
+  margin-top: 1rem;
+}
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+.spec-row dt {
+  color: var(--ash);
+}
+.spec-row dd {
+  text-align: right;
+}
+
+/* Brought in group by group the first time they come on screen. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal > * {
+    opacity: 0;
+    transform: translateY(2rem);
+    transition:
+      opacity 0.7s calc(var(--i, 0) * 0.1s),
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) calc(var(--i, 0) * 0.1s);
+  }
+  .reveal[data-shown] > * {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- closing */
+
+.closing__camera {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+/* The footage opens out of a small circle as the stage scrolls. */
+.closing__clip {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  clip-path: circle(calc(14% + 62% * var(--p)) at 50% 55%);
+}
+.ticker {
+  position: absolute;
+  top: calc(var(--header-h) + 1rem);
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--serif);
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: var(--dim);
+}
+/* Six copies; moving half the run is three of them, so the loop is seamless. */
+.ticker__run {
+  display: inline-flex;
+  animation: run 40s linear infinite;
+}
+.ticker__run span::after {
+  content: '·';
+  padding-inline: 0.5em;
+  color: var(--light);
+}
+@keyframes run {
+  to {
+    transform: translateX(-50%);
+  }
 }
 .closing__text {
   position: relative;
-  max-width: 32rem;
+  max-width: 36rem;
+  padding-inline: var(--gutter);
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 .closing__heading {
   font-family: var(--serif);
-  font-size: clamp(2.4rem, 4.6vw, 4.5rem);
+  font-size: clamp(2.6rem, 6vw, 5.5rem);
   font-weight: 300;
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
   text-wrap: balance;
+  transform: translateY(calc((1 - var(--p)) * 3rem));
 }
 .closing__body {
   margin: 1.25rem 0 2rem;
   max-width: 24rem;
   color: color-mix(in oklab, var(--bone) 80%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker__run {
+    animation: none;
+  }
 }
 
 /* ---------------------------------------------------------------- footer */

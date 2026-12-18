@@ -3,11 +3,12 @@ import { sectionBlocks } from '../blocks';
 import { revalidateHome } from '../revalidate';
 
 /**
- * The headphones page lives under its own slug. The timer page it replaced is
- * still stored under `homepage`, untouched, so going back is a revert away.
+ * The keyboard page lives under its own slug. The pages it replaced are still
+ * stored, untouched (the timer under `homepage`, the headphones under `page`),
+ * so going back to either is a revert away.
  */
 export const Homepage: GlobalConfig = {
-  slug: 'page',
+  slug: 'keyboard',
   label: 'Page',
   admin: {
     description: 'The whole page, top to bottom. Drag sections to reorder them.',

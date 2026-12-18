@@ -9,8 +9,8 @@ import { getPayload } from 'payload';
 export async function getContent() {
   const payload = await getPayload({ config });
   const [homepage, settings] = await Promise.all([
-    payload.findGlobal({ slug: 'page', depth: 0 }),
-    payload.findGlobal({ slug: 'site', depth: 0 }),
+    payload.findGlobal({ slug: 'keyboard', depth: 0 }),
+    payload.findGlobal({ slug: 'keyboard-site', depth: 0 }),
   ]);
   return { homepage, settings };
 }
