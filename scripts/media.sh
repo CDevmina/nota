@@ -42,7 +42,7 @@ jq -c '.clips[]' "$manifest" | while read -r clip; do
   echo "Cutting $name"
   tmp="$work/frames/$name"
   mkdir -p "$tmp"
-  ffmpeg -v error -y -ss "$(jq -r .start <<<"$clip")" -t "$length" -i "$work/$id.mp4" \
+  ffmpeg -nostdin -v error -y -ss "$(jq -r .start <<<"$clip")" -t "$length" -i "$work/$id.mp4" \
     -vf "fps=$frames/$length,$(fill "$width" "$height"),$look" \
     -frames:v "$frames" -start_number 0 "$tmp/%02d.png"
 
@@ -68,13 +68,13 @@ jq -c '.stills[]' "$manifest" | while read -r still; do
   fetch "$id" "$(jq -r .url <<<"$still")"
 
   echo "Grabbing $name"
-  ffmpeg -v error -y -ss "$(jq -r .at <<<"$still")" -i "$work/$id.mp4" \
+  ffmpeg -nostdin -v error -y -ss "$(jq -r .at <<<"$still")" -i "$work/$id.mp4" \
     -vf "$(fill "$(jq -r .width <<<"$still")" "$(jq -r .height <<<"$still")"),$look" \
     -frames:v 1 "$work/$name.png"
   out=$(jq -r '.out // empty' <<<"$still")
   if [ -n "$out" ]; then
     # A file somewhere else, like the share image, kept as a JPEG.
-    ffmpeg -v error -y -i "$work/$name.png" -q:v 3 "$root/$out"
+    ffmpeg -nostdin -v error -y -i "$work/$name.png" -q:v 3 "$root/$out"
   else
     cwebp -quiet -q 80 "$work/$name.png" -o "$shots/$name.webp"
   fi
